@@ -5,6 +5,7 @@ import { teamById } from '../data/catalog';
 import { MatchThumb } from '../components/MatchThumb';
 import { SpoilerFreePlayer } from '../components/SpoilerFreePlayer';
 import type { WatchedMap } from '../App';
+import { matchPath } from '../../web/matchPages';
 
 interface Props {
   match: Match;
@@ -57,6 +58,28 @@ export function MatchDetail(props: Props) {
       showAdThen(() => setView({ kind: 'playing' }));
     } else {
       setView({ kind: 'playing' });
+    }
+  };
+
+  // 스포 없이 공유: 팀 이름과 날짜만 담는다 (결과·세트 수 금지)
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = `https://nospo.kr${encodeURI(matchPath(match))}`;
+    const text = `${a} vs ${b} 하이라이트, 결과 모르고 봐요`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: text, text, url });
+      } catch {
+        /* 사용자가 닫음 */
+      }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${url}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt('이 링크를 복사해서 보내세요', url);
     }
   };
 
@@ -123,6 +146,16 @@ export function MatchDetail(props: Props) {
           </span>
         </div>
       )}
+
+      <div className="share-box">
+        <div>
+          <strong>같이 볼 친구가 있나요?</strong>
+          <span>{copied ? '링크를 복사했어요. 카톡에 붙여넣으세요.' : '결과는 말하지 말고 이 링크만 보내세요.'}</span>
+        </div>
+        <button className="share-btn" onClick={share}>
+          스포 없이 공유
+        </button>
+      </div>
     </div>
   );
 }
