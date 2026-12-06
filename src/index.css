@@ -72,6 +72,11 @@ body.no-scroll { overflow: hidden; }
 .set-note { display: grid; gap: 4px; background:#172238; color:#8fb0f5; border-radius:14px; padding: 12px 14px; margin: -8px 0 16px; font-size: 13px; line-height: 1.5; }
 .set-note strong { font-size: 14px; }
 .set-note span { color:#b8c0ca; }
+.share-box { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #1c1e24; border: 1px solid #2e3138; border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; }
+.share-box div { display: grid; gap: 2px; font-size: 13px; line-height: 1.45; color: #a0a9b4; }
+.share-box strong { color: #f2f4f6; font-size: 14px; }
+.share-btn { flex: none; border: 0; border-radius: 10px; background: #1e40af; color: #fff; font: inherit; font-size: 14px; font-weight: 700; padding: 10px 14px; cursor: pointer; }
+.share-btn:active { transform: scale(.97); }
 .hint.center { text-align: center; }
 
 /* 전체화면 세션 (재생·세트 끝 화면 모두 검은 배경) */
