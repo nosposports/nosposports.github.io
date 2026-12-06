@@ -108,7 +108,7 @@ export function Shell() {
 
         <aside className="side right">
           <AdSlot where="right" />
-          <SideInfo />
+          <SideInfo key={route} route={route} />
         </aside>
       </div>
 

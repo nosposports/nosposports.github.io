@@ -4,16 +4,22 @@ import type { Match } from '../src/lib/types';
 import { TeamMark } from '../src/components/MatchThumb';
 import { Link } from './Link';
 import { navigate } from './nav';
+import { findByPath } from './matchPages';
 
 /** 오른쪽 칸: 이용 방법 + 방금 올라온 하이라이트(결과 없이 대진만) */
-export function SideInfo() {
+export function SideInfo({ route = '' }: { route?: string }) {
+  // 경기별 페이지에서는 그 경기보다 '먼저' 열린 경기만 — 나중 경기(다음 라운드 대진)가 보이면 결과가 드러난다
+  const isMatch = route.includes('/');
+  const [before, setBefore] = useState<string | null>(null);
   // 같은 대회·라운드는 한 줄로 묶는다 (최근 순 5개)
   const [recent, setRecent] = useState<{ m: Match; n: number }[]>([]);
   useEffect(() => {
     fetchAllMatches()
       .then((all) => {
+        const cut = isMatch ? findByPath(all, route)?.date ?? '0000' : null;
+        setBefore(cut);
         const groups = new Map<string, { m: Match; n: number }>();
-        for (const m of all.filter((x) => x.ready).sort((a, b) => b.date.localeCompare(a.date))) {
+        for (const m of all.filter((x) => x.ready && (cut === null || x.date < cut)).sort((a, b) => b.date.localeCompare(a.date))) {
           const g = groups.get(m.league);
           if (g) g.n += 1;
           else groups.set(m.league, { m, n: 1 });
@@ -21,7 +27,7 @@ export function SideInfo() {
         setRecent([...groups.values()].slice(0, 5));
       })
       .catch(() => undefined);
-  }, []);
+  }, [route]);
   return (
     <>
       <div className="side-card">
@@ -35,7 +41,7 @@ export function SideInfo() {
       </div>
       {recent.length > 0 && (
         <div className="side-card">
-          <strong>방금 올라온 하이라이트</strong>
+          <strong>{before ? '이 경기 전에 올라온 하이라이트' : '방금 올라온 하이라이트'}</strong>
           <ul className="recent">
             {recent.map(({ m, n }) => (
               <li key={m.matchId}>
@@ -56,13 +62,17 @@ export function SideInfo() {
                   {m.league}
                   <small>{n}경기</small>
                 </span>
-                {withinDays(m.date, 2) && <span className="new">NEW</span>}
+                {!before && withinDays(m.date, 2) && <span className="new">NEW</span>}
                 <span className="go">›</span>
                 </button>
               </li>
             ))}
           </ul>
-          <p className="fine">누르면 그 대회·라운드 경기를 모두 볼 수 있어요. 결과는 표시하지 않아요.</p>
+          <p className="fine">
+            {before
+              ? '이 경기보다 나중 경기는 보여주지 않아요. 다음 대진만 봐도 결과를 알 수 있으니까요.'
+              : '누르면 그 대회·라운드 경기를 모두 볼 수 있어요. 결과는 표시하지 않아요.'}
+          </p>
         </div>
       )}
     </>
