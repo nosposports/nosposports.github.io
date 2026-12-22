@@ -66,7 +66,10 @@ export function Home() {
   const lead = stories[0];
   const points = lead.body.map((b) => b.h).filter(Boolean).slice(0, 3);
   // 요즘 경기가 있는 리그부터 (rows가 최근 순이라 처음 나온 순서가 곧 최근 순)
-  const leagues = [...new Set(all.map((r) => r.slug))].filter((s) => LEAGUE_PAGES[s] && inTab(s));
+  // 리그 카드에는 위 픽에 이미 나온 경기를 다시 넣지 않는다
+  const picked = new Set(picks.map((r) => r.key));
+  const rest = all.filter((r) => !picked.has(r.key));
+  const leagues = [...new Set(rest.map((r) => r.slug))].filter((s) => LEAGUE_PAGES[s] && inTab(s));
 
   return (
     <div className="page portal">
@@ -102,7 +105,7 @@ export function Home() {
               </li>
             ))}
           </ul>
-          <Link className="pt-more" to={`/?r=${RECENT_ROUND}`}>어제·오늘 경기 모두 보기 ›</Link>
+          <Link className="pt-more" to={`/?r=${RECENT_ROUND}`}>모든 리그 최근 경기 보기 ›</Link>
         </section>
 
         <section className="pt-card pt-feature">
@@ -137,7 +140,7 @@ export function Home() {
               <Link to={`/${slug}`}>더보기</Link>
             </div>
             <ul>
-              {all.filter((r) => r.slug === slug).slice(0, 4).map((r) => (
+              {rest.filter((r) => r.slug === slug).slice(0, 4).map((r) => (
                 <li key={r.key}>
                   <Link to={r.to} className="pt-row">
                     <Pair r={r} />

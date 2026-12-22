@@ -98,11 +98,13 @@ export function Shell() {
     return currentPath();
   });
   const [mine, setMine] = useState(() => window.location.search.startsWith('?my'));
+  const [search, setSearch] = useState(() => window.location.search);
   useEffect(
     () =>
       onRoute(() => {
         setRoute(currentPath());
         setMine(window.location.search.startsWith('?my'));
+        setSearch(window.location.search);
       }),
     [],
   );
@@ -165,7 +167,7 @@ export function Shell() {
 
         <aside className="side right">
           <AdSlot where="right" />
-          <SideInfo key={route} route={route} home={!route && !mine && !new URLSearchParams(window.location.search).has('r')} />
+          <SideInfo key={route} route={route} home={!route && !mine && !new URLSearchParams(search).has('r')} />
         </aside>
       </div>
 
@@ -179,14 +181,6 @@ export function Shell() {
         <p>
           노스포스포츠는 각 리그·중계사의 공식 유튜브 하이라이트를 유튜브 플레이어로 그대로 보여주는 비공식 서비스예요.
           영상의 저작권은 각 권리자에게 있어요.
-        </p>
-        <p className="foot-leagues">
-          {LIVE_PAGES.map(([k, v], i) => (
-            <span key={k}>
-              {i > 0 && ' · '}
-              <Link to={`/${k}`}>{v.name} 하이라이트</Link>
-            </span>
-          ))}
         </p>
         <p>
           <Link to="/leagues">리그 안내</Link> · <Link to="/teams">팀 소개</Link> · <Link to="/guide">노스포 가이드</Link> · <Link to="/faq">자주 묻는 질문</Link>

@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { leagueById, leagueToken, splitSelection } from '../../src/data/catalog';
+import { leagueById } from '../../src/data/catalog';
 import { fetchAllMatches } from '../../src/lib/api';
-import { KEYS, loadJSON, saveJSON } from '../../src/lib/storage';
 import { TeamMark } from '../../src/components/MatchThumb';
 import { TEAMS as LOL_TEAMS } from '../../src/data/teams';
 import { LEAGUE_PAGES, LIVE_PAGES } from '../leaguePages';
 import { INFO } from './Leagues';
 import { Link } from '../Link';
-import { navigate } from '../nav';
 import { teamInfo, teamName } from '../matchPages';
 import { type Row, toRows } from '../rows';
 import { Snap, readSnap } from '../snapshot';
@@ -20,7 +18,9 @@ export function LeaguePage({ slug }: { slug: string }) {
   const league = leagueById(page.leagueId);
   const info = INFO[page.leagueId];
   const [data, setData] = useState<{ rows: Row[]; teams: string[] } | null>(() => readSnap(`league-${slug}`));
-  const recent = data?.rows ?? [];
+  const [count, setCount] = useState(6);
+  const all = data?.rows ?? [];
+  const recent = all.slice(0, count);
   const teams = data?.teams ?? [];
   useEffect(() => {
     fetchAllMatches()
@@ -32,29 +32,17 @@ export function LeaguePage({ slug }: { slug: string }) {
             ? LOL_TEAMS.filter((t) => t.region === 'LCK').map((t) => t.id)
             : league?.teams?.map((t) => t.id) ??
               [...new Set(mine.flatMap((m) => [m.teamA, m.teamB]))].sort((a, b) => teamName(a).localeCompare(teamName(b), 'ko'));
-        setData({ rows: toRows(mine).slice(0, 6), teams: ids.filter((id) => teamInfo(id)) });
+        setData({ rows: toRows(mine), teams: ids.filter((id) => teamInfo(id)) });
       })
       .catch(() => undefined);
   }, [page.leagueId]);
 
-  // 이 리그를 내 선택에 더하고 하이라이트 목록으로
-  const go = async () => {
-    const fav = await loadJSON<string[]>(KEYS.favorites, []);
-    const { leagues } = splitSelection(fav);
-    const next = leagues.includes(page.leagueId) ? fav : [...fav, leagueToken(page.leagueId)];
-    await saveJSON(KEYS.favorites, next);
-    navigate('/?my=1');
-  };
-
   return (
     <div className="page article">
-      {data && <Snap id={`league-${slug}`} value={data} />}
+      {data && <Snap id={`league-${slug}`} value={{ ...data, rows: data.rows.slice(0, 6) }} />}
       <section className="hero lp-hero">
         <h1>{page.h1}</h1>
         <p>{page.desc}</p>
-        <button className="lp-cta" onClick={go}>
-          {page.name} 하이라이트 바로 보기 ›
-        </button>
       </section>
 
       {recent.length > 0 && (
@@ -82,6 +70,11 @@ export function LeaguePage({ slug }: { slug: string }) {
               </li>
             ))}
           </ul>
+          {all.length > count && (
+            <button className="lp-morebtn" onClick={() => setCount((c) => c + 10)}>
+              더 보기
+            </button>
+          )}
           <p className="hint small">결과·점수는 표시하지 않아요. 토너먼트는 대진만 봐도 앞 경기 결과를 알 수 있어서 단계 이름만 적었어요.</p>
         </section>
       )}

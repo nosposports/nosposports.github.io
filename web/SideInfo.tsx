@@ -37,9 +37,10 @@ export function SideInfo({ route = '', home = false }: { route?: string; home?: 
   }, [route]);
   // 첫 화면: 내 팀 + 추천 읽을거리 (이용 방법은 아래로)
   const shortTag = (lg?: string, tag?: string) => (lg && LEAGUE_PAGES[lg] ? lg.toUpperCase().replace('KLEAGUE', 'K리그').replace('LALIGA', '라리가') : tag === '노스포 요령' ? '꿀팁' : '안내');
-  const homeTop = home && (
+  // 내 팀 경기는 첫 화면에서만, 추천 읽을거리는 내 팀·전체 경기 화면에도
+  const homeTop = !route && (
     <>
-      <MyQuick />
+      {home && <MyQuick />}
       <div className="side-card recommend">
         <strong>추천 읽을거리</strong>
         <ul>
@@ -58,15 +59,6 @@ export function SideInfo({ route = '', home = false }: { route?: string; home?: 
   return (
     <>
       {homeTop}
-      <div className="side-card">
-        <strong>이렇게 봐요</strong>
-        <ol className="steps">
-          <li><i>1</i>보고 싶은 경기를 골라요</li>
-          <li><i>2</i>점수와 썸네일은 보이지 않아요</li>
-          <li><i>3</i>세트 버튼을 누르면 바로 재생돼요</li>
-        </ol>
-        <Link to="/guide">스포 피하는 방법</Link>
-      </div>
       {route && recent.length > 0 && (
         <div className="side-card">
           <strong>{before ? '이 경기 전에 올라온 하이라이트' : '방금 올라온 하이라이트'}</strong>

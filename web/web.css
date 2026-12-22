@@ -553,3 +553,4 @@ html[data-theme="light"] { color-scheme: light; --bg: #f4f5f7; --card: #ffffff; 
 .portal > .pt-tabs button.on { border-color: var(--btn); background: var(--btn); color: #fff; }
 .pt-leagues > .pt-card:only-child { grid-column: 1 / -1; }
 .pt-pick .pt-card-h { margin-bottom: 14px; }
+.lp-morebtn { display: block; width: 100%; margin: 8px 0 4px; height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }

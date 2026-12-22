@@ -87,7 +87,7 @@ export function MatchList({ matches, leagues, error, watched, adFor, onOpen, onE
   return (
     <div className="page">
       <div className="list-head">
-        <h1 className="title">최근 경기</h1>
+        <h1 className="title">{round === RECENT_ROUND ? '모든 리그 최근 경기' : round ? round : '내 팀 경기'}</h1>
         <button className="text-btn" onClick={onEditTeams}>
           리그·팀 편집
         </button>
@@ -108,10 +108,10 @@ export function MatchList({ matches, leagues, error, watched, adFor, onOpen, onE
       {round && (
         <div className="round-banner">
           <span>
-            <small>{round === RECENT_ROUND ? '모든 리그 · 어제와 오늘' : '이 대회·라운드 전체 경기'}</small>
+            <small>{round === RECENT_ROUND ? '내 팀과 상관없이 · 어제와 오늘' : '이 대회·라운드 전체 경기'}</small>
             <b>{round === RECENT_ROUND ? '최근 이틀 경기' : round}</b>
           </span>
-          <button onClick={onClearRound}>{leagues.length ? '내 리그로 돌아가기' : '리그 고르기'}</button>
+          <button onClick={onClearRound}>{leagues.length ? '내 팀 경기로' : '내 팀 고르기'}</button>
         </div>
       )}
 
