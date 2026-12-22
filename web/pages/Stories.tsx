@@ -71,10 +71,12 @@ export function Story({ route }: { route: string }) {
         )}
         {lp && <p className="st-go"><Link to={`/${s.league}`}>{lp.name} 하이라이트 보러 가기</Link></p>}
       </article>
-      <section className="st-group">
-        <h2>{s.tag} 다른 글</h2>
-        <ul className="st-list">{others.map((x) => <Item key={x.slug} s={x} />)}</ul>
-      </section>
+      {others.length > 0 && (
+        <section className="st-group">
+          <h2>{s.tag} 다른 글</h2>
+          <ul className="st-list">{others.map((x) => <Item key={x.slug} s={x} />)}</ul>
+        </section>
+      )}
     </div>
   );
 }

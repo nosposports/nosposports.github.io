@@ -9,6 +9,7 @@ import { Link } from '../Link';
 import { teamInfo, teamName } from '../matchPages';
 import { type Row, toRows } from '../rows';
 import { Snap, readSnap } from '../snapshot';
+import { LCK_2027, POSITIONS, ROSTER_UPDATED } from '../rosters';
 
 const fmt = (d: string) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일`;
 
@@ -85,6 +86,37 @@ export function LeaguePage({ slug }: { slug: string }) {
           <p>{info.what}</p>
           <p><b>경기 방식</b> {info.format}</p>
           <p><b>노스포 요령</b> {info.tip}</p>
+        </section>
+      )}
+
+      {slug === 'lck' && (
+        <section className="art-section">
+          <h2>2027 시즌 팀별 로스터</h2>
+          <p>
+            스토브리그가 끝나고 10개 팀 주전이 모두 정해졌어요. 누가 어디로 옮겼는지는{' '}
+            <Link to="/stories/lck-2027-stove">2027 스토브리그 정리</Link>에 따로 모아 뒀어요.
+          </p>
+          <div className="roster-wrap">
+            <table className="roster">
+              <thead>
+                <tr>
+                  <th>팀</th>
+                  {POSITIONS.map((p) => <th key={p}>{p}</th>)}
+                  <th>감독</th>
+                </tr>
+              </thead>
+              <tbody>
+                {LCK_2027.map((r) => (
+                  <tr key={r.id}>
+                    <th>{r.name}</th>
+                    {r.players.map((n, i) => <td key={i}>{n}</td>)}
+                    <td className="coach">{r.coach}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint small">{ROSTER_UPDATED} 기준, 각 팀 공식 발표를 모은 주전 명단이에요. 시즌 중에 바뀔 수 있어요.</p>
         </section>
       )}
 

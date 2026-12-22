@@ -2,6 +2,7 @@ import { LIVE_SPORTS } from '../../src/data/catalog';
 import { TEAMS as LOL } from '../../src/data/teams';
 import type { Team } from '../../src/lib/types';
 import { Link } from '../Link';
+import { POSITIONS, rosterOf } from '../rosters';
 
 /** 연고지 (팀 이름에 지역이 없는 리그만) */
 const HOME: Record<string, string> = {
@@ -30,8 +31,13 @@ function TeamGrid({ teams }: { teams: Team[] }) {
         <li key={t.id}>
           <span className="team-dot" style={{ background: t.color }}>{t.short.slice(0, 3)}</span>
           <span>
-            <b>{t.name}</b>
+            <b>{rosterOf(t.id)?.name ?? t.name}</b>
             {HOME[t.id] && <small>{HOME[t.id]}</small>}
+            {rosterOf(t.id) && (
+              <small className="roster-line">
+                {rosterOf(t.id)!.players.map((n, i) => `${POSITIONS[i]} ${n}`).join(' · ')}
+              </small>
+            )}
           </span>
         </li>
       ))}

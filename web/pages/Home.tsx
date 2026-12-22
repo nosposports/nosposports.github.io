@@ -20,7 +20,23 @@ export const SPORT_TABS = {
   baseball: { label: '야구', icon: '⚾' },
   esports: { label: 'E스포츠', icon: '🎮' },
 } as const;
-export const leagueIcon = (slug: string) => (SPORT_OF[slug] ? SPORT_TABS[SPORT_OF[slug]].icon : '');
+/** 국기는 이모지 대신 그림으로: 윈도우에서는 국기 이모지가 'GB'·'ES' 글자로 보인다 */
+const FLAGS: Record<string, JSX.Element> = {
+  epl: (
+    <svg className="flag" viewBox="0 0 18 12" aria-label="잉글랜드">
+      <rect width="18" height="12" fill="#fff" />
+      <rect x="7.6" width="2.8" height="12" fill="#ce1124" />
+      <rect y="4.6" width="18" height="2.8" fill="#ce1124" />
+    </svg>
+  ),
+  laliga: (
+    <svg className="flag" viewBox="0 0 18 12" aria-label="스페인">
+      <rect width="18" height="12" fill="#c60b1e" />
+      <rect y="3" width="18" height="6" fill="#ffc400" />
+    </svg>
+  ),
+};
+export const leagueIcon = (slug: string) => FLAGS[slug] ?? (SPORT_OF[slug] ? SPORT_TABS[SPORT_OF[slug]].icon : '');
 
 function Pair({ r }: { r: Row }) {
   if (!r.teams) return <b className="pt-pair">{r.league}</b>;
