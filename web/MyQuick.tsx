@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { leagueById } from '../src/data/catalog';
 import { fetchAllMatches } from '../src/lib/api';
 import { KEYS } from '../src/lib/storage';
-import { LEAGUE_PAGES } from './leaguePages';
+import { LEAGUE_PAGES, LIVE_PAGES } from './leaguePages';
 import { Link } from './Link';
 import { teamName } from './matchPages';
 import { leagueIcon } from './pages/Home';
@@ -39,12 +39,31 @@ export function MyQuick() {
     if (f.length) fetchAllMatches().then((all) => setRows(toRows(all))).catch(() => undefined);
   }, []);
 
+  // 리그를 누르면 그 리그를 내 팀으로 바로 저장하고 경기 목록으로 바뀐다
+  const pickLeague = (leagueId: string) => {
+    const next = [`L:${leagueId}`];
+    localStorage.setItem(KEYS.favorites, JSON.stringify(next));
+    setFav(next);
+    fetchAllMatches().then((all) => setRows(toRows(all))).catch(() => undefined);
+  };
+
   if (!fav?.length) {
     return (
-      <div className="side-card my-quick empty">
+      <div className="side-card my-quick mq-empty">
+        <div className="mq-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.6a4.3 4.3 0 017.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" /></svg>
+        </div>
         <strong>내 팀 경기만 모아 보기</strong>
-        <p>응원하는 팀을 고르면 그 팀 경기가 올라오는 대로 여기에 바로 보여드려요.</p>
-        <Link className="mq-cta" to="/?my=1">응원 팀 고르기</Link>
+        <p>응원하는 리그를 누르면 그 리그 경기가 올라오는 대로 여기에 모여요.</p>
+        <div className="mq-leagues">
+          {LIVE_PAGES.map(([slug, p]) => (
+            <button key={slug} onClick={() => pickLeague(p.leagueId)}>
+              <span aria-hidden="true">{leagueIcon(slug)}</span>
+              {p.name}
+            </button>
+          ))}
+        </div>
+        <Link className="mq-team" to="/?my=1">팀까지 골라서 보기 ›</Link>
       </div>
     );
   }
