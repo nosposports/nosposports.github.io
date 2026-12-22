@@ -165,7 +165,7 @@ export function Shell() {
 
         <aside className="side right">
           <AdSlot where="right" />
-          <SideInfo key={route} route={route} home={!route && !mine && !window.location.search} />
+          <SideInfo key={route} route={route} home={!route && !mine && !new URLSearchParams(window.location.search).has('r')} />
         </aside>
       </div>
 
