@@ -6,15 +6,17 @@ import { Link } from './Link';
 import { navigate } from './nav';
 import { isStory } from './seo';
 import { hidesPairing } from './rows';
-import { STORIES } from './stories';
 import { findByPath } from './matchPages';
 import { MyQuick } from './MyQuick';
+import { storiesFor } from './pages/Home';
+import { useSport } from './sport';
 import { LEAGUE_PAGES } from './leaguePages';
 
 /** 오른쪽 칸: 이용 방법 + 방금 올라온 하이라이트(결과 없이 대진만) */
 export function SideInfo({ route = '', home = false }: { route?: string; home?: boolean }) {
   // 경기별 페이지에서는 그 경기보다 '먼저' 열린 경기만 — 나중 경기(다음 라운드 대진)가 보이면 결과가 드러난다
   const isMatch = route.includes('/') && !isStory(route);
+  const sport = useSport();
   const [before, setBefore] = useState<string | null>(null);
   // 같은 대회·라운드는 한 줄로 묶는다 (최근 순 5개)
   const [recent, setRecent] = useState<{ m: Match; n: number }[]>([]);
@@ -41,7 +43,7 @@ export function SideInfo({ route = '', home = false }: { route?: string; home?: 
       <div className="side-card recommend">
         <strong>추천 읽을거리</strong>
         <ul>
-          {STORIES.slice(1, 5).map((s) => (
+          {storiesFor(home ? sport : 'all').slice(1, 5).map((s) => (
             <li key={s.slug}>
               <Link to={`/stories/${s.slug}`}>
                 <i>{shortTag(s.league, s.tag)}</i>
