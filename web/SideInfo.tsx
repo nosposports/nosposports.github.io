@@ -5,6 +5,7 @@ import { TeamMark } from '../src/components/MatchThumb';
 import { Link } from './Link';
 import { navigate } from './nav';
 import { isStory } from './seo';
+import { hidesPairing } from './rows';
 import { STORIES } from './stories';
 import { findByPath } from './matchPages';
 
@@ -66,9 +67,9 @@ export function SideInfo({ route = '' }: { route?: string }) {
                   }}
                   aria-label={`${m.league} 전체 경기 보기`}
                 >
+                {/* 토너먼트는 팀 배지만 봐도 누가 올라갔는지 보인다 */}
                 <span className="pair">
-                  <TeamMark teamId={m.teamA} size={28} />
-                  <TeamMark teamId={m.teamB} size={28} />
+                  {hidesPairing(m) ? <i className="pair-hidden" /> : <><TeamMark teamId={m.teamA} size={28} /><TeamMark teamId={m.teamB} size={28} /></>}
                 </span>
                 <span className="rl">
                   {m.league}

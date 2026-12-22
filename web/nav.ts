@@ -1,5 +1,6 @@
 /** 웹사이트 경로 이동 (#/ 없는 실제 주소). 링크·뒤로가기 모두 이 모듈을 거친다 */
-type Fn = () => void;
+/** pop: 브라우저 뒤로·앞으로 가기면 true, 링크·메뉴를 눌렀으면 false */
+type Fn = (pop: boolean) => void;
 const subs = new Set<Fn>();
 
 export const currentPath = () => {
@@ -19,12 +20,12 @@ export function navigate(to: string, extra?: Record<string, unknown>) {
   const url = withSlash(to);
   if (url !== window.location.pathname + window.location.search) window.history.pushState({ route: url, ...extra }, '', url);
   else if (extra) window.history.replaceState({ ...(window.history.state ?? {}), ...extra }, '', url);
-  subs.forEach((f) => f());
+  subs.forEach((f) => f(false));
 }
 
 export function onRoute(f: Fn) {
   subs.add(f);
-  const pop = () => f();
+  const pop = () => f(true);
   window.addEventListener('popstate', pop);
   return () => {
     subs.delete(f);

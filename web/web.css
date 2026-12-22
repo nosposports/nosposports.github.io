@@ -414,3 +414,4 @@ a:focus-visible, button:focus-visible { outline:2px solid #2c56c9; outline-offse
 .lp-teams dt { font-weight: 600; color: #f2f4f6; }
 .lp-teams dd { margin: 0; color: #b8c0ca; }
 @media (max-width: 600px) { .lp-teams div { grid-template-columns: 96px minmax(0, 1fr); font-size: 14px; } }
+.pair-hidden { display: block; width: 50px; height: 28px; border-radius: 8px; background: #22252b; }

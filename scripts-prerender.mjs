@@ -69,6 +69,11 @@ for (const r of [...ROUTES, ...MATCH_ROUTES]) {
       MATCH_ROUTES = MATCH_ROUTES.filter((x) => x !== r);
       continue;
     }
+  } else if (r === '' || LEAGUES.has(r)) {
+    // 경기 목록이 그려질 때까지 기다린다 (못 그리면 경고만 하고 그대로 저장)
+    const sel = r === '' ? '.pt-row' : '.lp-recent';
+    const ok = await page.waitForSelector(sel, { timeout: 10000 }).then(() => true, () => false);
+    if (!ok) console.warn('경기 목록 없이 저장 /' + r);
   } else await page.waitForTimeout(600);
   const html = '<!doctype html>\n' + (await page.evaluate(() => document.documentElement.outerHTML));
   const dir = r ? join(DIST, r) : DIST;

@@ -31,7 +31,10 @@ const getRound = () => {
 const isMine = () => new URLSearchParams(window.location.search).has('my');
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>({ name: 'loading' });
+  // 웹사이트 첫 화면은 저장된 선택과 상관없으므로 바로 그린다 (미리 그린 화면이 '불러오는 중'으로 깜빡이지 않게)
+  const [screen, setScreen] = useState<Screen>(() =>
+    IS_WEB && window.location.pathname === '/' && !getRound() && !isMine() ? { name: 'home' } : { name: 'loading' },
+  );
   const [round, setRound] = useState<string | null>(getRound);
   useEffect(() => {
     const f = () => setRound(getRound());
@@ -163,12 +166,13 @@ export default function App() {
   // 웹사이트: 주소가 바뀌면 화면을 맞춘다. 위 backEvent보다 나중에 등록해야 첫 화면으로 돌아갈 때 이 결과가 남는다
   useEffect(() => {
     if (!IS_WEB) return;
-    return onRoute(() => {
+    return onRoute((pop) => {
       if (window.location.pathname !== '/') return;
       const s = screenRef.current;
       const r = getRound();
       if (!r && !isMine()) setScreen({ name: 'home' });
-      else if (s.name === 'detail' || (s.name === 'onboarding' && s.fromList)) return; // 목록으로 돌아가기는 backEvent가 처리
+      // 경기·편집 화면에서 뒤로 가기는 backEvent가 목록으로 돌린다. 메뉴의 '내 팀'을 누른 경우는 여기서 목록으로
+      else if (pop && (s.name === 'detail' || (s.name === 'onboarding' && s.fromList))) return;
       else setScreen(r || hasFavRef.current ? { name: 'list' } : { name: 'onboarding' });
       setRound(r);
     });

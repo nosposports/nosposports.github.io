@@ -1,48 +1,16 @@
 import { useEffect, useState } from 'react';
 import { RECENT_ROUND, fetchAllMatches } from '../../src/lib/api';
-import type { Match } from '../../src/lib/types';
 import { LEAGUE_PAGES } from '../leaguePages';
 import { Link } from '../Link';
-import { leagueSlug, matchPath, teamName } from '../matchPages';
+import { teamName } from '../matchPages';
+import { type Row, toRows } from '../rows';
+import { Snap, readSnap } from '../snapshot';
 import { STORIES } from '../stories';
 
 const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const md = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;
 const kstDay = (ago: number) => new Date(Date.now() + 9 * 3600e3 - ago * 864e5).toISOString().slice(0, 10);
 const dayLabel = (d: string) => (d === kstDay(0) ? '오늘' : d === kstDay(1) ? '어제' : `${DAYS[new Date(`${d}T00:00:00+09:00`).getDay()]}`);
-
-/** 토너먼트는 대진만 보여도 앞 단계 결과가 드러난다 → 첫 화면에는 단계 이름만 쓴다 */
-const hidesPairing = (m: Match) => /결승|\d강|녹아웃|스위스|플레이인|시리즈|플레이오프|와일드카드/.test(m.league);
-
-interface Row {
-  key: string;
-  date: string;
-  to: string;
-  slug: string;
-  league: string;
-  teams: [string, string] | null;
-}
-
-/** 최근 순. 같은 경기가 데이터에 두 번 있거나 대진을 가린 단계는 한 줄로 합친다 */
-function toRows(all: Match[]): Row[] {
-  const seen = new Set<string>();
-  const rows: Row[] = [];
-  for (const m of [...all].filter((x) => x.ready).sort((a, b) => b.date.localeCompare(a.date))) {
-    const hide = hidesPairing(m);
-    const key = hide ? m.league : matchPath(m);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    rows.push({
-      key,
-      date: m.date,
-      to: hide ? `/?r=${encodeURIComponent(m.league)}` : matchPath(m),
-      slug: leagueSlug(m.leagueId ?? 'lol'),
-      league: m.league,
-      teams: hide ? null : [m.teamA, m.teamB],
-    });
-  }
-  return rows;
-}
 
 function Pair({ r }: { r: Row }) {
   if (!r.teams) return <span className="pt-pair">{r.league}</span>;
@@ -55,9 +23,18 @@ function Pair({ r }: { r: Row }) {
   );
 }
 
+/** 미리 그린 화면에 넣어 둘 줄: 최근 8줄 + 리그마다 4줄 (화면에 쓰는 것만) */
+function keep(rows: Row[]) {
+  const n: Record<string, number> = {};
+  return rows.filter((r, i) => {
+    n[r.slug] = (n[r.slug] ?? 0) + 1;
+    return i < 8 || n[r.slug] <= 4;
+  });
+}
+
 /** 사이트 첫 화면: 최근 경기 · 읽을거리 · 리그별 경기를 한눈에 */
 export function Home() {
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [rows, setRows] = useState<Row[] | null>(() => readSnap<Row[]>('home'));
   const [error, setError] = useState(false);
   useEffect(() => {
     fetchAllMatches().then((all) => setRows(toRows(all))).catch(() => setError(true));
@@ -71,6 +48,7 @@ export function Home() {
 
   return (
     <div className="page portal">
+      {rows && <Snap id="home" value={keep(rows)} />}
       <div className="pt-top">
         <h1>결과 없이 보는 스포츠 하이라이트</h1>
       </div>

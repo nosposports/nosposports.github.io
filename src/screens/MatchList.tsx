@@ -5,7 +5,6 @@ import { RECENT_ROUND } from '../lib/api';
 import { MatchThumb } from '../components/MatchThumb';
 import { DatePicker } from '../components/DatePicker';
 import type { WatchedMap } from '../App';
-import { leagueById } from '../data/catalog';
 
 interface Props {
   matches: Match[] | null;
@@ -116,14 +115,6 @@ export function MatchList({ matches, leagues, error, watched, adFor, onOpen, onE
         </div>
       )}
 
-      {!round && leagues
-        .map((id) => leagueById(id))
-        .filter((l) => l && !l.live)
-        .map((l) => (
-          <div key={l!.id} className="soon-card">
-            <strong>{l!.name}</strong> 하이라이트는 준비 중이에요{l!.note ? ` (${l!.note})` : ''}. 연결되면 여기에 자동으로 나와요.
-          </div>
-        ))}
 
       {!!matches?.length && <DatePicker counts={counts} value={day} onChange={setDay} />}
 
