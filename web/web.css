@@ -554,3 +554,15 @@ html[data-theme="light"] { color-scheme: light; --bg: #f4f5f7; --card: #ffffff; 
 .pt-leagues > .pt-card:only-child { grid-column: 1 / -1; }
 .pt-pick .pt-card-h { margin-bottom: 14px; }
 .lp-morebtn { display: block; width: 100%; margin: 8px 0 4px; height: 42px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text2); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.pt-top { grid-template-columns: minmax(0, 1fr); }
+/* 픽: 넓은 화면은 2열 카드 (가운데가 비지 않게) */
+@media (min-width: 761px) {
+  .pt-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .portal .pt-picks .pt-row { flex-wrap: wrap; align-items: flex-end; gap: 10px 12px; min-height: 104px; padding: 14px 16px; background: var(--card2); border-color: transparent; border-left-width: 4px; }
+  .portal .pt-picks .pt-what { flex-basis: 100%; gap: 4px; }
+  .portal .pt-picks .pt-pair { font-size: 17px; }
+  .portal .pt-picks .pt-date { margin-right: auto; font-size: 13px; }
+  .portal .pt-picks .pt-row:hover { border-color: var(--line); border-left-color: var(--sp); }
+}
+@media (min-width: 761px) { .portal .pt-picks .pt-row { border-left-color: var(--sp); } }
+@media (min-width: 761px) and (max-width: 1180px) { .pt-league .pt-date { display: none; } }

@@ -5,8 +5,7 @@ import { KEYS } from '../src/lib/storage';
 import { LEAGUE_PAGES } from './leaguePages';
 import { Link } from './Link';
 import { teamName } from './matchPages';
-import { SPORT_OF, SPORT_TABS, leagueIcon } from './pages/Home';
-import { useSport } from './sport';
+import { leagueIcon } from './pages/Home';
 import { type Row, toRows } from './rows';
 
 const slugOf = (leagueId: string) => Object.keys(LEAGUE_PAGES).find((s) => LEAGUE_PAGES[s].leagueId === leagueId) ?? '';
@@ -34,8 +33,6 @@ export function MyQuick() {
   const [fav, setFav] = useState<string[] | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
   const [pick, setPick] = useState('all');
-  const sport = useSport();
-  useEffect(() => setPick('all'), [sport]);
   useEffect(() => {
     const f = read();
     setFav(f);
@@ -51,9 +48,7 @@ export function MyQuick() {
       </div>
     );
   }
-  // 첫 화면에서 종목을 고르면 그 종목 팀·리그만
-  const tokSlug = (t: string) => slugOf(t.startsWith('L:') ? t.slice(2) : t.split(/[-:]/)[0]);
-  const mine = sport === 'all' ? fav : fav.filter((t) => SPORT_OF[tokSlug(t)] === sport);
+  const mine = fav;
   const list = rows.filter((r) => (pick === 'all' ? mine.some((t) => matches(r, t)) : matches(r, pick))).slice(0, 4);
   return (
     <div className="side-card my-quick">
@@ -82,7 +77,6 @@ export function MyQuick() {
             </Link>
           </li>
         ))}
-        {!mine.length && sport !== 'all' && <li className="mq-none">{SPORT_TABS[sport].label}에서 고른 팀이 없어요</li>}
         {mine.length > 0 && rows.length > 0 && !list.length && <li className="mq-none">아직 올라온 경기가 없어요</li>}
       </ul>
       <Link className="mq-all" to="/?my=1">내 팀 경기 모두 보기 ›</Link>
