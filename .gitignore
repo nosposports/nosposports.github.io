@@ -1,3 +1,4 @@
 node_modules/
 dist-web/
 .claude/
+web/light.css

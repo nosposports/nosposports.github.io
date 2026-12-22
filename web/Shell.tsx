@@ -4,6 +4,8 @@ import { AdSlot } from './AdSlot';
 import { InstallBar } from './InstallBar';
 import { SideInfo } from './SideInfo';
 import { Link } from './Link';
+import { Search } from './Search';
+import { type Theme, getTheme, setTheme } from './theme';
 import { currentPath, migrateHash, onRoute, siteUrl } from './nav';
 import { isStory, setRobots } from './seo';
 import { STORIES } from './stories';
@@ -65,6 +67,31 @@ function setMeta(route: string) {
   set('link[rel="canonical"]', 'href', url);
 }
 
+/** 흰 바탕 ↔ 어두운 바탕 */
+function ThemeButton() {
+  const [t, setT] = useState<Theme>('dark');
+  useEffect(() => setT(getTheme()), []);
+  const next: Theme = t === 'light' ? 'dark' : 'light';
+  return (
+    <button
+      className="theme-btn"
+      onClick={() => {
+        setTheme(next);
+        setT(next);
+      }}
+      aria-label={next === 'light' ? '흰 화면으로 바꾸기' : '어두운 화면으로 바꾸기'}
+      title={next === 'light' ? '흰 화면으로 바꾸기' : '어두운 화면으로 바꾸기'}
+    >
+      {t === 'light' ? (
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 12.5A7 7 0 017.5 4a7 7 0 108.5 8.5z" /></svg>
+      ) : (
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.6" /><path d="M10 1.5v2.2M10 16.3v2.2M1.5 10h2.2M16.3 10h2.2M4 4l1.6 1.6M14.4 14.4L16 16M4 16l1.6-1.6M14.4 5.6L16 4" /></svg>
+      )}
+      <span>{t === 'light' ? '어둡게' : '밝게'}</span>
+    </button>
+  );
+}
+
 export function Shell() {
   const [route, setRoute] = useState(() => {
     migrateHash();
@@ -110,20 +137,23 @@ export function Shell() {
   return (
     <div className="site">
       <header className="site-head">
-        <div className="head-top">
+        <div className="head-in">
           <Link className="brand" to="/">
             <img src="/logo.png" alt="" width={28} height={28} />
             <span>노스포스포츠</span>
           </Link>
-          <Link to="/guide">이용 방법</Link>
+          <nav className="site-nav" aria-label="메뉴">
+            {NAV.map((r) => (
+              <Link key={r.path} to={r.path} className={r.path === active ? 'on' : ''}>
+                {r.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="head-tools">
+            <Search />
+            <ThemeButton />
+          </div>
         </div>
-        <nav className="site-nav" aria-label="메뉴">
-          {NAV.map((r) => (
-            <Link key={r.path} to={r.path} className={r.path === active ? 'on' : ''}>
-              {r.label}
-            </Link>
-          ))}
-        </nav>
       </header>
 
       <div className="site-body">
@@ -135,7 +165,7 @@ export function Shell() {
 
         <aside className="side right">
           <AdSlot where="right" />
-          <SideInfo key={route} route={route} />
+          <SideInfo key={route} route={route} home={!route && !mine && !window.location.search} />
         </aside>
       </div>
 

@@ -7,124 +7,147 @@ import { type Row, toRows } from '../rows';
 import { Snap, readSnap } from '../snapshot';
 import { STORIES } from '../stories';
 
-const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const md = (d: string) => `${Number(d.slice(5, 7))}.${Number(d.slice(8))}`;
-const kstDay = (ago: number) => new Date(Date.now() + 9 * 3600e3 - ago * 864e5).toISOString().slice(0, 10);
-const dayLabel = (d: string) => (d === kstDay(0) ? '오늘' : d === kstDay(1) ? '어제' : `${DAYS[new Date(`${d}T00:00:00+09:00`).getDay()]}`);
+
+/** 리그 → 종목 (첫 화면 탭과 리그 제목 옆 아이콘) */
+export const SPORT_OF: Record<string, keyof typeof SPORT_TABS> = {
+  lck: 'esports', kbo: 'baseball', kbl: 'basketball', kleague: 'soccer', epl: 'soccer', laliga: 'soccer',
+};
+export const SPORT_TABS = {
+  soccer: { label: '축구', icon: '⚽' },
+  basketball: { label: '농구', icon: '🏀' },
+  baseball: { label: '야구', icon: '⚾' },
+  esports: { label: 'E스포츠', icon: '🎮' },
+} as const;
+export const leagueIcon = (slug: string) => (SPORT_OF[slug] ? SPORT_TABS[SPORT_OF[slug]].icon : '');
 
 function Pair({ r }: { r: Row }) {
-  if (!r.teams) return <span className="pt-pair">{r.league}</span>;
+  if (!r.teams) return <b className="pt-pair">{r.league}</b>;
   return (
-    <span className="pt-pair">
-      <span>{teamName(r.teams[0])}</span>
-      <em>vs</em>
-      <span>{teamName(r.teams[1])}</span>
-    </span>
+    <b className="pt-pair">
+      {teamName(r.teams[0])} <em>vs</em> {teamName(r.teams[1])}
+    </b>
   );
 }
 
-/** 미리 그린 화면에 넣어 둘 줄: 최근 8줄 + 리그마다 4줄 (화면에 쓰는 것만) */
+/** 미리 그린 화면에 넣어 둘 줄: 최근 12줄 + 리그마다 4줄 (화면에 쓰는 것만) */
 function keep(rows: Row[]) {
   const n: Record<string, number> = {};
   return rows.filter((r, i) => {
     n[r.slug] = (n[r.slug] ?? 0) + 1;
-    return i < 8 || n[r.slug] <= 4;
+    return i < 12 || n[r.slug] <= 4;
   });
 }
 
-/** 사이트 첫 화면: 최근 경기 · 읽을거리 · 리그별 경기를 한눈에 */
+/** 사이트 첫 화면: 오늘의 픽 · 읽을거리 한 편 · 리그별 경기 */
 export function Home() {
   const [rows, setRows] = useState<Row[] | null>(() => readSnap<Row[]>('home'));
   const [error, setError] = useState(false);
+  const [tab, setTab] = useState<string>('all');
   useEffect(() => {
     fetchAllMatches().then((all) => setRows(toRows(all))).catch(() => setError(true));
   }, []);
 
-  const latest = (rows ?? []).slice(0, 8);
-  const days = [...new Set(latest.map((r) => r.date))];
-  const [lead, ...rest] = STORIES;
+  const all = rows ?? [];
+  const tabs = (Object.keys(SPORT_TABS) as (keyof typeof SPORT_TABS)[]).filter((k) => all.some((r) => SPORT_OF[r.slug] === k));
+  const picks = all.filter((r) => tab === 'all' || SPORT_OF[r.slug] === tab).slice(0, 5);
+  const lead = STORIES[0];
+  const points = lead.body.map((b) => b.h).filter(Boolean).slice(0, 3);
   // 요즘 경기가 있는 리그부터 (rows가 최근 순이라 처음 나온 순서가 곧 최근 순)
-  const leagues = [...new Set((rows ?? []).map((r) => r.slug))].filter((s) => LEAGUE_PAGES[s]);
+  const leagues = [...new Set(all.map((r) => r.slug))].filter((s) => LEAGUE_PAGES[s]);
 
   return (
     <div className="page portal">
       {rows && <Snap id="home" value={keep(rows)} />}
+      <h1 className="pt-title">결과 없이 보는 스포츠 하이라이트</h1>
+
       <div className="pt-top">
-        <h1>결과 없이 보는 스포츠 하이라이트</h1>
+        <section className="pt-card pt-pick">
+          <div className="pt-card-h">
+            <h2>오늘의 무스포일러 픽</h2>
+            <p>점수·승패·썸네일 없이, 최근 올라온 경기부터</p>
+          </div>
+          <div className="pt-tabs" role="tablist" aria-label="종목">
+            {[['all', '전체', ''] as const, ...tabs.map((k) => [k, SPORT_TABS[k].label, SPORT_TABS[k].icon] as const)].map(([k, label, icon]) => (
+              <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>
+                {label} {icon && <span aria-hidden="true">{icon}</span>}
+              </button>
+            ))}
+          </div>
+          {error && <p className="pt-msg">경기 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
+          {!error && !rows && <p className="pt-msg">불러오는 중</p>}
+          <ul className="pt-picks">
+            {picks.map((r) => (
+              <li key={r.key} className={`sp-${SPORT_OF[r.slug] ?? 'etc'}`}>
+                <Link to={r.to} className="pt-row">
+                  <span className="pt-what">
+                    <small>{r.teams ? r.league : `${LEAGUE_PAGES[r.slug]?.name ?? ''} · 대진은 고를 때 보여요`}</small>
+                    <Pair r={r} />
+                  </span>
+                  <span className="pt-date">{md(r.date)}</span>
+                  <span className="pt-play">하이라이트 보기</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link className="pt-more" to={`/?r=${RECENT_ROUND}`}>어제·오늘 경기 모두 보기 ›</Link>
+        </section>
+
+        <section className="pt-card pt-feature">
+          <span className="pt-tag">{lead.tag}</span>
+          <h2>
+            <Link to={`/stories/${lead.slug}`}>{lead.title}</Link>
+          </h2>
+          <p>{lead.desc}</p>
+          <ol>
+            {points.map((h, i) => (
+              <li key={h}>
+                {i + 1}. {h}
+              </li>
+            ))}
+          </ol>
+          <Link className="pt-more" to={`/stories/${lead.slug}`}>전체 글 읽기 ›</Link>
+        </section>
       </div>
 
-      <section className="pt-sec">
-        <div className="pt-h">
-          <h2>최근 경기</h2>
-          <Link to={`/?r=${RECENT_ROUND}`}>어제·오늘 전체</Link>
-        </div>
-        {error && <p className="pt-msg">경기 목록을 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.</p>}
-        {!error && !rows && <p className="pt-msg">불러오는 중</p>}
-        {days.map((d) => (
-          <div key={d} className="pt-day">
-            <h3>
-              <b>{md(d)}</b> {dayLabel(d)}
-            </h3>
+      <div className="pt-leagues">
+        {leagues.map((slug) => (
+          <section key={slug} className="pt-card pt-league">
+            <div className="pt-h">
+              <h2>
+                {LEAGUE_PAGES[slug].name} <span aria-hidden="true">{leagueIcon(slug)}</span>
+              </h2>
+              <Link to={`/${slug}`}>더보기</Link>
+            </div>
             <ul>
-              {latest.filter((r) => r.date === d).map((r) => (
+              {all.filter((r) => r.slug === slug).slice(0, 4).map((r) => (
                 <li key={r.key}>
                   <Link to={r.to} className="pt-row">
                     <Pair r={r} />
-                    <small>{r.teams ? r.league : '대진 가림'}</small>
+                    <span className="pt-date">{md(r.date)}</span>
+                    <span className="pt-play small">영상 보기</span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </section>
         ))}
-      </section>
+      </div>
 
-      <section className="pt-sec">
+      {/* 좁은 화면에는 오른쪽 칸이 없어서 읽을거리를 아래에 둔다 */}
+      <section className="pt-card pt-more-stories">
         <div className="pt-h">
-          <h2>읽을거리</h2>
+          <h2>추천 읽을거리</h2>
           <Link to="/stories">전체 보기</Link>
         </div>
-        <div className="pt-news">
-          <Link to={`/stories/${lead.slug}`} className="pt-lead">
-            <small>{lead.tag}</small>
-            <b>{lead.title}</b>
-            <span>{lead.desc}</span>
-          </Link>
-          <ul>
-            {rest.slice(0, 6).map((s) => (
-              <li key={s.slug}>
-                <Link to={`/stories/${s.slug}`}>{s.title}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul>
+          {STORIES.slice(1, 6).map((s) => (
+            <li key={s.slug}>
+              <Link to={`/stories/${s.slug}`}>{s.title}</Link>
+            </li>
+          ))}
+        </ul>
       </section>
-
-      {rows && (
-        <div className="pt-leagues">
-          {leagues.map((slug) => {
-            const list = rows.filter((r) => r.slug === slug).slice(0, 4);
-            return (
-              <section key={slug} className="pt-sec">
-                <div className="pt-h">
-                  <h2>{LEAGUE_PAGES[slug].name}</h2>
-                  <Link to={`/${slug}`}>더보기</Link>
-                </div>
-                <ul>
-                  {list.map((r) => (
-                    <li key={r.key}>
-                      <Link to={r.to} className="pt-row">
-                        <Pair r={r} />
-                        <small>{md(r.date)}</small>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

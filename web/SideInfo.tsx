@@ -8,9 +8,11 @@ import { isStory } from './seo';
 import { hidesPairing } from './rows';
 import { STORIES } from './stories';
 import { findByPath } from './matchPages';
+import { MyQuick } from './MyQuick';
+import { LEAGUE_PAGES } from './leaguePages';
 
 /** 오른쪽 칸: 이용 방법 + 방금 올라온 하이라이트(결과 없이 대진만) */
-export function SideInfo({ route = '' }: { route?: string }) {
+export function SideInfo({ route = '', home = false }: { route?: string; home?: boolean }) {
   // 경기별 페이지에서는 그 경기보다 '먼저' 열린 경기만 — 나중 경기(다음 라운드 대진)가 보이면 결과가 드러난다
   const isMatch = route.includes('/') && !isStory(route);
   const [before, setBefore] = useState<string | null>(null);
@@ -31,8 +33,29 @@ export function SideInfo({ route = '' }: { route?: string }) {
       })
       .catch(() => undefined);
   }, [route]);
+  // 첫 화면: 내 팀 + 추천 읽을거리 (이용 방법은 아래로)
+  const shortTag = (lg?: string, tag?: string) => (lg && LEAGUE_PAGES[lg] ? lg.toUpperCase().replace('KLEAGUE', 'K리그').replace('LALIGA', '라리가') : tag === '노스포 요령' ? '꿀팁' : '안내');
+  const homeTop = home && (
+    <>
+      <MyQuick />
+      <div className="side-card recommend">
+        <strong>추천 읽을거리</strong>
+        <ul>
+          {STORIES.slice(1, 5).map((s) => (
+            <li key={s.slug}>
+              <Link to={`/stories/${s.slug}`}>
+                <i>{shortTag(s.league, s.tag)}</i>
+                <span>{s.title}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  );
   return (
     <>
+      {homeTop}
       <div className="side-card">
         <strong>이렇게 봐요</strong>
         <ol className="steps">
@@ -42,16 +65,6 @@ export function SideInfo({ route = '' }: { route?: string }) {
         </ol>
         <Link to="/guide">스포 피하는 방법</Link>
       </div>
-      {!route && (
-        <div className="side-card">
-          <strong>노스포 요령</strong>
-          <ul className="side-links">
-            {STORIES.filter((s) => s.tag === '노스포 요령').map((s) => (
-              <li key={s.slug}><Link to={`/stories/${s.slug}`}>{s.title}</Link></li>
-            ))}
-          </ul>
-        </div>
-      )}
       {route && recent.length > 0 && (
         <div className="side-card">
           <strong>{before ? '이 경기 전에 올라온 하이라이트' : '방금 올라온 하이라이트'}</strong>

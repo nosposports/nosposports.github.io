@@ -4,8 +4,8 @@
   "type": "module",
   "description": "노스포스포츠 웹사이트 (nospo.kr)",
   "scripts": {
-    "dev": "vite -c vite.web.config.ts",
-    "build": "vite build -c vite.web.config.ts && node scripts-prerender.mjs"
+    "dev": "node scripts-light-css.mjs && vite -c vite.web.config.ts",
+    "build": "node scripts-light-css.mjs && vite build -c vite.web.config.ts && node scripts-prerender.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
