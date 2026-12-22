@@ -1,4 +1,4 @@
-import { SPORTS } from '../../src/data/catalog';
+import { LIVE_SPORTS } from '../../src/data/catalog';
 import { LEAGUE_PAGES } from '../leaguePages';
 import { Link } from '../Link';
 
@@ -51,7 +51,7 @@ export function Leagues() {
     <div className="page article">
       <h1 className="title">리그 안내</h1>
       <p className="sub">노스포스포츠에서 볼 수 있는 리그와, 결과를 모르고 보기 위한 리그별 요령이에요.</p>
-      {SPORTS.map((s) => (
+      {LIVE_SPORTS.map((s) => (
         <section key={s.id} className="art-section">
           <h2>{s.name}</h2>
           {s.leagues.map((l) => {
@@ -59,7 +59,7 @@ export function Leagues() {
             return (
               <div key={l.id} className="league-box">
                 <h3>
-                  {l.name} {l.live ? <span className="tag live">볼 수 있어요</span> : <span className="tag">준비 중</span>}
+                  {l.name}
                 </h3>
                 {(() => {
                   const slug = Object.keys(LEAGUE_PAGES).find((k) => LEAGUE_PAGES[k].leagueId === l.id);

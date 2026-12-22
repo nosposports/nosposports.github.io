@@ -165,3 +165,6 @@ export const teamById = (id: string): Team => {
   const color = PALETTE[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % PALETTE.length];
   return { id, name, short: [...name].slice(0, 2).join(''), color };
 };
+
+/** 화면에 보여줄 종목·리그: 볼 영상이 있는 것만. live를 true로 바꾸면 모든 화면에 자동으로 나온다 */
+export const LIVE_SPORTS: Sport[] = SPORTS.map((s) => ({ ...s, leagues: s.leagues.filter((l) => l.live) })).filter((s) => s.leagues.length);

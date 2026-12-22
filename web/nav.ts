@@ -7,8 +7,16 @@ export const currentPath = () => {
   return p;
 };
 
+/** 주소 끝에 /를 붙인다. GitHub Pages가 /lck 를 /lck/ 로 넘기므로, 링크·canonical·sitemap을 모두 /로 끝나게 맞춘다 */
+export function withSlash(to: string) {
+  const [path, query] = (to.startsWith('/') ? to : `/${to}`).split('?');
+  return (path.endsWith('/') ? path : `${path}/`) + (query === undefined ? '' : `?${query}`);
+}
+/** 검색엔진·공유용 전체 주소 */
+export const siteUrl = (to: string) => `https://nospo.kr${encodeURI(withSlash(to))}`;
+
 export function navigate(to: string, extra?: Record<string, unknown>) {
-  const url = to.startsWith('/') ? to : `/${to}`;
+  const url = withSlash(to);
   if (url !== window.location.pathname + window.location.search) window.history.pushState({ route: url, ...extra }, '', url);
   else if (extra) window.history.replaceState({ ...(window.history.state ?? {}), ...extra }, '', url);
   subs.forEach((f) => f());
@@ -27,5 +35,5 @@ export function onRoute(f: Fn) {
 /** 예전 #/about 형태 주소로 들어오면 /about 으로 바꿔 준다 */
 export function migrateHash() {
   const m = window.location.hash.match(/^#\/(\w+)/);
-  if (m) window.history.replaceState(null, '', `/${m[1]}`);
+  if (m) window.history.replaceState(null, '', withSlash(m[1]));
 }

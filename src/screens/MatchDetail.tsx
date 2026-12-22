@@ -6,6 +6,7 @@ import { MatchThumb } from '../components/MatchThumb';
 import { SpoilerFreePlayer } from '../components/SpoilerFreePlayer';
 import type { WatchedMap } from '../App';
 import { matchPath } from '../../web/matchPages';
+import { siteUrl } from '../../web/nav';
 
 interface Props {
   match: Match;
@@ -64,7 +65,7 @@ export function MatchDetail(props: Props) {
   // 스포 없이 공유: 팀 이름과 날짜만 담는다 (결과·세트 수 금지)
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const url = `https://nospo.kr${encodeURI(matchPath(match))}`;
+    const url = siteUrl(matchPath(match));
     const text = `${a} vs ${b} 하이라이트, 결과 모르고 봐요`;
     if (navigator.share) {
       try {

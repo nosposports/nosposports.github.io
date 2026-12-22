@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { SPORTS, leagueToken, splitSelection, teamById } from '../data/catalog';
+import { LIVE_SPORTS, leagueToken, splitSelection, teamById } from '../data/catalog';
 import { TEAMS as LOL_TEAMS } from '../data/teams';
 import { fetchAllMatches, withinDays } from '../lib/api';
 import type { Match } from '../lib/types';
-import { SportIcon } from '../components/SportIcon';
 import { TeamMark } from '../components/MatchThumb';
-import { navigate } from '../../web/nav';
-import { RECENT_ROUND } from '../lib/api';
 
 interface Props {
   initial: string[];
@@ -31,13 +28,13 @@ const LEAGUE_BADGE: Record<string, [string, string]> = {
   laliga: ['LL', '#ee8707'], bundesliga: ['BL', '#d20515'], seriea: ['SA', '#008fd7'], ucl: ['UCL', '#0e1e5b'],
 };
 
-/** 웹사이트 첫 화면: 종목 → 리그 → 응원 팀(선택) */
+/** 내 팀 고르기: 종목 → 리그 → 응원 팀(선택) */
 export function Onboarding({ initial, onDone }: Props) {
   const init = splitSelection(initial);
   const [sportId, setSportId] = useState(
-    SPORTS.find((s) => s.leagues.some((l) => init.leagues.includes(l.id)))?.id ?? SPORTS[0].id,
+    LIVE_SPORTS.find((s) => s.leagues.some((l) => init.leagues.includes(l.id)))?.id ?? LIVE_SPORTS[0].id,
   );
-  const [leagues, setLeagues] = useState<string[]>(init.leagues);
+  const [leagues, setLeagues] = useState<string[]>(init.leagues.filter((id) => LIVE_SPORTS.some((x) => x.leagues.some((l) => l.id === id))));
   const [teams, setTeams] = useState<string[]>(init.teams);
   const [all, setAll] = useState<Match[]>([]);
   useEffect(() => {
@@ -49,21 +46,19 @@ export function Onboarding({ initial, onDone }: Props) {
     for (const x of all) if (x.ready && withinDays(x.date, 2)) m[x.leagueId ?? 'lol'] = (m[x.leagueId ?? 'lol'] ?? 0) + 1;
     return m;
   }, [all]);
-  const recentTotal = Object.values(recentBy).reduce((a, b) => a + b, 0);
-  const liveLeagues = SPORTS.flatMap((s) => s.leagues).filter((l) => l.live).length;
 
-  const sport = SPORTS.find((s) => s.id === sportId)!;
+  const sport = LIVE_SPORTS.find((s) => s.id === sportId)!;
   const teamsOf = (id: string) => (id === 'lol' ? LOL_TEAMS.filter((t) => t.region === 'LCK') : sport.leagues.find((l) => l.id === id)?.teams ?? []);
   const toggleLeague = (id: string) => {
     if (leagues.includes(id)) {
-      const lt = (SPORTS.flatMap((s) => s.leagues).find((l) => l.id === id)?.teams ?? []).map((t) => t.id);
+      const lt = (LIVE_SPORTS.flatMap((s) => s.leagues).find((l) => l.id === id)?.teams ?? []).map((t) => t.id);
       setLeagues(leagues.filter((x) => x !== id));
       setTeams(teams.filter((t) => !lt.includes(t)));
     } else setLeagues([...leagues, id]);
   };
   const toggleTeam = (id: string) => setTeams(teams.includes(id) ? teams.filter((x) => x !== id) : [...teams, id]);
-  const countIn = (sId: string) => SPORTS.find((s) => s.id === sId)!.leagues.filter((l) => leagues.includes(l.id)).length;
-  const liveCount = (sId: string) => SPORTS.find((s) => s.id === sId)!.leagues.filter((l) => l.live).length;
+  const countIn = (sId: string) => LIVE_SPORTS.find((s) => s.id === sId)!.leagues.filter((l) => leagues.includes(l.id)).length;
+  const liveCount = (sId: string) => LIVE_SPORTS.find((s) => s.id === sId)!.leagues.filter((l) => l.live).length;
 
   const short = (id: string) => teamById(id).name.replace(/^(서울|창원|수원|울산|원주|안양|부산|고양|대구|LA)\s/, '');
   const ctaText = !leagues.length
@@ -75,40 +70,16 @@ export function Onboarding({ initial, onDone }: Props) {
 
   return (
     <div className="page onb">
-      <section className="hero">
-        <i className="hero-c1" />
-        <i className="hero-c2" />
-        <h1>
-          결과는 모른 채,
-          <br />
-          하이라이트만 보세요
-        </h1>
-        <p>점수·승패·썸네일 없이 공식 하이라이트를 골라 보는 곳이에요.</p>
-        <div className="hero-stats">
-          <button
-            className="hero-recent"
-            onClick={() => {
-              navigate('/?r=' + RECENT_ROUND);
-              window.dispatchEvent(new Event('nospo-round'));
-              window.scrollTo(0, 0);
-            }}
-          >
-            <i className="live-dot" />
-            최근 이틀 새 경기 <b>{recentTotal || '-'}</b>개
-            <span className="hero-recent-go">보기 ›</span>
-          </button>
-          <span>{liveLeagues}개 리그 자동 업데이트</span>
-        </div>
-      </section>
+      <h1 className="title">내 팀 고르기</h1>
+      <p className="sub">고른 리그와 팀의 경기만 모아서 보여드려요.</p>
 
       <h2 className="onb-h">1. 종목을 골라주세요</h2>
       <div className="sport-cards" role="tablist">
-        {SPORTS.map((s) => {
+        {LIVE_SPORTS.map((s) => {
           const n = countIn(s.id);
           return (
             <button key={s.id} role="tab" aria-selected={s.id === sportId} className={`sport-card ${s.id === sportId ? 'on' : ''}`} onClick={() => setSportId(s.id)}>
               {n > 0 && <span className="sel-count">{n}</span>}
-              <SportIcon id={s.id} />
               <b>{s.name}</b>
               <small>{liveCount(s.id) ? `${liveCount(s.id)}개 리그` : '준비 중'}</small>
             </button>

@@ -11,10 +11,12 @@ import { IS_WEB } from './lib/env';
 import { Onboarding } from './screens/Onboarding';
 import { MatchList } from './screens/MatchList';
 import { MatchDetail } from './screens/MatchDetail';
+import { Home } from '../web/pages/Home';
+import { navigate, onRoute } from '../web/nav';
 
 export type WatchedMap = Record<string, { sets: number[]; done: boolean }>;
 
-type Screen = { name: 'loading' } | { name: 'onboarding'; fromList?: boolean } | { name: 'list' } | { name: 'detail'; match: Match };
+type Screen = { name: 'loading' } | { name: 'home' } | { name: 'onboarding'; fromList?: boolean } | { name: 'list' } | { name: 'detail'; match: Match };
 
 /** 주소의 ?r=대회·라운드 (예: 프리미어리그 10R) — 그 라운드 전체 경기만 보기 */
 const getRound = () => {
@@ -24,6 +26,9 @@ const getRound = () => {
     return null;
   }
 };
+
+/** 웹사이트: /?my=1 = 내 팀 경기 목록, /?r= = 라운드 보기, 그냥 / = 포털 첫 화면 */
+const isMine = () => new URLSearchParams(window.location.search).has('my');
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'loading' });
@@ -43,27 +48,9 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    if (round) setScreen((s) => (s.name === 'loading' || s.name === 'onboarding' ? { name: 'list' } : s));
+    if (round) setScreen((s) => (s.name === 'loading' || s.name === 'home' || s.name === 'onboarding' ? { name: 'list' } : s));
   }, [round]);
 
-  // 웹사이트 머리글: 로고 = 첫 화면(종목·리그 고르기), '하이라이트' = 경기 목록 (이미 같은 주소여도 동작)
-  const favRef = useRef<string[]>([]);
-  useEffect(() => {
-    const home = () => {
-      setRound(null);
-      setScreen({ name: 'onboarding' });
-    };
-    const list = () => {
-      setRound(null);
-      setScreen(favRef.current.length ? { name: 'list' } : { name: 'onboarding' });
-    };
-    window.addEventListener('nospo-home', home);
-    window.addEventListener('nospo-list', list);
-    return () => {
-      window.removeEventListener('nospo-home', home);
-      window.removeEventListener('nospo-list', list);
-    };
-  }, []);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [watched, setWatched] = useState<WatchedMap>({});
   const [positions, setPositions] = useState<Record<string, number>>({});
@@ -81,10 +68,7 @@ export default function App() {
       setFavorites(fav);
       setWatched(w);
       setPositions(pos);
-      // 토스 앱: 열면 항상 종목·리그 선택 화면부터. 웹사이트: 이미 골랐으면 바로 목록
-      // 로고로 들어온 경우(history.state.home)는 항상 첫 화면
-      const wantHome = !!(window.history.state as { home?: boolean } | null)?.home;
-      setScreen(IS_WEB && !wantHome && (fav.length || getRound()) ? { name: 'list' } : { name: 'onboarding' });
+      setScreen(!IS_WEB ? { name: 'onboarding' } : getRound() || (isMine() && fav.length) ? { name: 'list' } : isMine() ? { name: 'onboarding' } : { name: 'home' });
     })();
   }, []);
 
@@ -106,7 +90,6 @@ export default function App() {
     }
   }, []);
 
-  favRef.current = favorites;
   useEffect(() => {
     if (screen.name === 'list') load(favorites, round);
   }, [screen.name, favorites, round, load]);
@@ -177,6 +160,20 @@ export default function App() {
     return () => unsubscribe?.();
   }, []);
 
+  // 웹사이트: 주소가 바뀌면 화면을 맞춘다. 위 backEvent보다 나중에 등록해야 첫 화면으로 돌아갈 때 이 결과가 남는다
+  useEffect(() => {
+    if (!IS_WEB) return;
+    return onRoute(() => {
+      if (window.location.pathname !== '/') return;
+      const s = screenRef.current;
+      const r = getRound();
+      if (!r && !isMine()) setScreen({ name: 'home' });
+      else if (s.name === 'detail' || (s.name === 'onboarding' && s.fromList)) return; // 목록으로 돌아가기는 backEvent가 처리
+      else setScreen(r || hasFavRef.current ? { name: 'list' } : { name: 'onboarding' });
+      setRound(r);
+    });
+  }, []);
+
   // 웹사이트: 상세·편집 화면에 들어갈 때 브라우저 기록을 하나 쌓아 브라우저 뒤로가기로 목록에 돌아오게 한다
   const canBack = screen.name === 'detail' || (screen.name === 'onboarding' && !!screen.fromList);
   useEffect(() => {
@@ -193,6 +190,8 @@ export default function App() {
   );
 
   if (screen.name === 'loading') return <div className="page empty">불러오는 중…</div>;
+
+  if (screen.name === 'home') return <Home />;
 
   if (screen.name === 'onboarding')
     return (
@@ -240,9 +239,7 @@ export default function App() {
       onRetry={() => load(favorites, round)}
       round={round}
       onClearRound={() => {
-        window.history.pushState(null, '', '/');
-        setRound(null);
-        if (!favorites.length) setScreen({ name: 'onboarding' }); // 아직 리그를 안 고른 사람은 선택 화면으로
+        navigate('/?my=1'); // 아직 리그를 안 고른 사람은 선택 화면이 나온다
       }}
     />
   );

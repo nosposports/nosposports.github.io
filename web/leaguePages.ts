@@ -1,3 +1,5 @@
+import { leagueById } from '../src/data/catalog';
+
 /** 검색용 리그별 페이지 (nospo.kr/lck 등) */
 export const LEAGUE_PAGES: Record<string, { leagueId: string; name: string; title: string; desc: string; h1: string; keywords: string[] }> = {
   lck: {
@@ -50,3 +52,6 @@ export const LEAGUE_PAGES: Record<string, { leagueId: string; name: string; titl
     keywords: ['NBA 하이라이트', 'NBA 풀게임 하이라이트 스포 없이'],
   },
 };
+
+/** 메뉴·링크에 보여줄 리그 (준비 중인 리그 제외) */
+export const LIVE_PAGES = Object.entries(LEAGUE_PAGES).filter(([, p]) => leagueById(p.leagueId)?.live);

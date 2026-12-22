@@ -7,7 +7,14 @@ import { extname, join } from 'node:path';
 
 import { fileURLToPath } from 'node:url';
 const DIST = fileURLToPath(new URL('./dist-web/', import.meta.url)); // 윈도우에서도 맞는 경로
-const ROUTES = ['', 'lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'nba', 'leagues', 'teams', 'guide', 'faq', 'about', 'contact', 'privacy'];
+const ROUTES = ['', 'lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'nba', 'stories', 'leagues', 'teams', 'guide', 'faq', 'about', 'contact', 'privacy'];
+
+const STORIES = JSON.parse(await readFile(fileURLToPath(new URL('./web/stories.json', import.meta.url)), 'utf8'));
+ROUTES.push(...STORIES.map((s) => `stories/${s.slug}`));
+// 검색에서 뺄 페이지는 sitemap에도 넣지 않는다 (web/seo.ts와 같게)
+const LEAGUES = new Set(['lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga']);
+const INDEX_MATCHES = false;
+const NOINDEX_PAGES = new Set(['nba']);
 
 // 경기별 페이지: 빌드 때 경기 데이터를 받아 주소 목록을 만든다 (주소 규칙은 web/matchPages.ts의 matchPath와 같게)
 const DATA_URL = 'https://raw.githubusercontent.com/changyongone-star/nospo-data/main/matches.json';
@@ -51,9 +58,10 @@ await page.route(/githubusercontent/, (r) =>
   serveData ? r.fulfill({ status: 200, contentType: 'application/json', body: dataText }) : r.abort(),
 );
 for (const r of [...ROUTES, ...MATCH_ROUTES]) {
-  serveData = r.includes('/');
+  const isMatch = MATCH_ROUTES.includes(r);
+  serveData = isMatch || r === '' || LEAGUES.has(r); // 첫 화면·리그 페이지는 경기 목록과 팀 소개도 미리 그린다
   await page.goto(`http://localhost:4199/${encodeURI(r)}`);
-  if (serveData) {
+  if (isMatch) {
     // 경기 페이지가 안 그려지면 그 페이지만 건너뛴다 (배포 전체를 멈추지 않게)
     const ok = await page.waitForSelector('.mp-hero h1', { timeout: 10000 }).then(() => true, () => false);
     if (!ok) {
@@ -72,7 +80,8 @@ await browser.close();
 server.close();
 
 const today = new Date().toISOString().slice(0, 10);
-const urls = [...ROUTES, ...MATCH_ROUTES].map((r) => `  <url><loc>https://nospo.kr/${encodeURI(r)}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+const listed = [...ROUTES.filter((r) => !NOINDEX_PAGES.has(r)), ...(INDEX_MATCHES ? MATCH_ROUTES : [])];
+const urls = listed.map((r) => `  <url><loc>https://nospo.kr/${r ? `${encodeURI(r)}/` : ''}</loc><lastmod>${today}</lastmod></url>`).join('\n');
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 // 없는 주소로 들어와도 앱이 뜨도록
 await writeFile(join(DIST, '404.html'), shell);

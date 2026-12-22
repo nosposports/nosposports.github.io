@@ -1,4 +1,4 @@
-import { SPORTS } from '../../src/data/catalog';
+import { LIVE_SPORTS } from '../../src/data/catalog';
 import { TEAMS as LOL } from '../../src/data/teams';
 import type { Team } from '../../src/lib/types';
 import { Link } from '../Link';
@@ -18,9 +18,9 @@ const LEAGUE_INTRO: Record<string, string> = {
   nba: '30개 팀이에요. 공식 하이라이트가 대부분 한국에서 외부 재생이 막혀 있어서 지금은 준비 중이에요.',
   vm: '남자부 7개 팀이에요. 결과가 드러나지 않는 공식 경기 하이라이트 채널을 찾고 있어요.',
   vw: '여자부 팀들이에요. 결과가 드러나지 않는 공식 경기 하이라이트 채널을 찾고 있어요.',
-  kleague: '팀 선택 없이 리그 전체 경기를 보여드려요. 팀별 보기는 준비 중이에요.',
-  epl: '팀 선택 없이 리그 전체 경기를 보여드려요. 팀별 보기는 준비 중이에요.',
-  laliga: '팀 선택 없이 리그 전체 경기를 보여드려요. 팀별 보기는 준비 중이에요.',
+  kleague: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
+  epl: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
+  laliga: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
 };
 
 function TeamGrid({ teams }: { teams: Team[] }) {
@@ -47,14 +47,14 @@ export function Teams() {
       <p className="sub">종목별로 리그와 팀을 모았어요. 응원 팀을 고르면 그 팀 경기만 목록에 나와요.</p>
 
       <div className="sport-jump" role="navigation" aria-label="종목">
-        {SPORTS.map((s) => (
+        {LIVE_SPORTS.map((s) => (
           <button key={s.id} className="sport-tab" onClick={() => jump(s.id)}>
             {s.name}
           </button>
         ))}
       </div>
 
-      {SPORTS.map((s) => (
+      {LIVE_SPORTS.map((s) => (
         <section key={s.id} id={`sport-${s.id}`} className="art-section sport-section">
           <h2>{s.name}</h2>
           {s.leagues
@@ -64,8 +64,7 @@ export function Teams() {
               return (
                 <div key={l.id} className="league-box">
                   <h3>
-                    {l.id === 'lol' ? 'LCK' : l.name}{' '}
-                    {l.live ? <span className="tag live">볼 수 있어요</span> : <span className="tag">준비 중</span>}
+                    {l.id === 'lol' ? 'LCK' : l.name}
                   </h3>
                   {LEAGUE_INTRO[l.id] && <p>{LEAGUE_INTRO[l.id]}</p>}
                   {l.live && teams.length > 0 && <TeamGrid teams={teams} />}
@@ -78,7 +77,7 @@ export function Teams() {
       <section className="art-section">
         <h2>응원 팀 고르기</h2>
         <p>
-          <Link to="/">하이라이트</Link> 화면의 "리그·팀 편집"에서 리그와 팀을 고를 수 있어요. 팀을 고르지 않으면 그 리그 전체
+          <Link to="/?my=1">내 팀</Link>에서 리그와 팀을 고를 수 있어요. 팀을 고르지 않으면 그 리그 전체
           경기가 나와요.
         </p>
       </section>

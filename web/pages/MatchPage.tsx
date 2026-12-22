@@ -8,6 +8,7 @@ import { TeamMark } from '../../src/components/MatchThumb';
 import { LEAGUE_PAGES } from '../leaguePages';
 import { INFO } from './Leagues';
 import { Link } from '../Link';
+import { siteUrl } from '../nav';
 import { findByPath, fmtDate, leagueSlug, matchPath, stageText, teamInfo, teamName } from '../matchPages';
 
 /** 경기별 페이지: 경기 소개 + 세트 버튼 + 두 팀 소개 + 관련 경기 (결과 정보 없음) */
@@ -30,7 +31,7 @@ export function MatchPage({ route }: { route: string }) {
     const md = `${Number(m.date.slice(5, 7))}월 ${Number(m.date.slice(8))}일`;
     const title = `${a} vs ${b} ${m.league} 하이라이트 (${md}) 결과 모르고 보기 · 노스포스포츠`;
     const desc = `${md} ${m.league} ${a} 대 ${b} 공식 하이라이트를 점수·승패 없이 보세요. 경기 소개와 두 팀 소개도 함께 있어요.`;
-    const url = `https://nospo.kr${encodeURI(matchPath(m))}`;
+    const url = siteUrl(matchPath(m));
     document.title = title;
     const set = (sel: string, attr: string, val: string) => document.head.querySelector(sel)?.setAttribute(attr, val);
     set('meta[name="description"]', 'content', desc);
@@ -91,7 +92,6 @@ export function MatchPage({ route }: { route: string }) {
       </nav>
 
       <section className="hero mp-hero">
-        <i className="hero-c1" />
         <div className="mp-chips">
           <span>{fmtDate(m.date)}</span>
           <span>{m.league}</span>

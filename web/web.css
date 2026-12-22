@@ -311,3 +311,106 @@ a:focus-visible, button:focus-visible { outline:2px solid #2c56c9; outline-offse
 /* 다크 모드(미드나잇 블루) 보정 */
 .site-head { background: rgba(17,18,20,.94) !important; border-color: #2a2d33 !important; }
 .hero-recent-go { background: #fff !important; color: #172554 !important; }
+
+/* ---------- 담백한 공통 모양: 장식·큰 둥근 상자 없이 선으로 나눈다 ---------- */
+:root { --line: #2a2d33; }
+.site-head { display: block; height: auto; padding: 0; top: -52px; backdrop-filter: none; background: #111214 !important; }
+.head-top, .site-nav { max-width: 1092px; margin: 0 auto; padding: 0 24px; }
+.head-top { height: 52px; display: flex; align-items: center; justify-content: space-between; }
+.head-top > a:last-child { color: #a0a9b4; font-size: 13px; text-decoration: none; }
+.brand img { border-radius: 6px; }
+.brand span { display: inline !important; }
+.site-nav { position: relative; gap: 22px; }
+@media (min-width: 961px) { .site-main .page { padding-left: 0; } }
+.site-nav a { padding: 11px 0; border-radius: 0; font-size: 15px; border-bottom: 2px solid transparent; }
+.site-nav a:hover { background: none; color: #fff; }
+.site-nav a.on { background: none; color: #fff; border-color: #5b86f0; }
+.date-head, .sport-jump { top: 45px; }
+
+/* 왼쪽 광고가 없을 때는 그 칸을 접어 본문을 넓게 쓴다 */
+.site-body:has(.side.left:empty) { grid-template-columns: minmax(0, 720px) 300px; }
+.site-body:has(.side.left:empty) .side.left { display: none; }
+.site-main .page { max-width: 720px; }
+@media (max-width: 960px) { .site-body:has(.side.left:empty) { grid-template-columns: minmax(0, 1fr); } .head-top, .site-nav { padding: 0 20px; } }
+
+.hero { background: none; border-radius: 0; padding: 0 0 16px; overflow: visible; }
+.hero h1 { font-size: 26px; }
+.hero p { color: #a0a9b4; opacity: 1; }
+.mp-chips { gap: 10px; margin-bottom: 6px; }
+.mp-chips span { background: none; padding: 0; font-weight: 500; color: #a0a9b4; }
+.lp-cta { background: #1e40af; color: #fff; border-radius: 6px; font-size: 15px; font-weight: 700; }
+.art-section { background: none; border-radius: 0; padding: 20px 0; margin: 0; border-top: 1px solid var(--line); }
+.side-card { background: none; border-radius: 0; padding: 0 0 16px; border-bottom: 1px solid var(--line); }
+.steps i { background: none; width: auto; height: auto; }
+.side-links { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
+.side-links a { color: #dfe3e8 !important; font-weight: 400 !important; }
+.side-links a:hover { text-decoration: underline; }
+.card, .match-thumb, .stage, .share-box, .round-banner, .feed-ad, .league-card, .team-card, .sport-card, .soon-card, .install-bar .ib-row, .install-bar img { border-radius: 8px; }
+.w-btn, .onb-cta .w-btn, .set-big, .ctl, .share-btn, .notice, .dp-all, .dp-cal, .dp-day, .install-bar .ib-btn { border-radius: 6px; }
+.sport-card { padding: 12px 6px; }
+
+/* ---------- 포털 첫 화면 ---------- */
+.portal ul { list-style: none; margin: 0; padding: 0; }
+.portal a { color: inherit; text-decoration: none; }
+.pt-top { margin-bottom: 20px; }
+.pt-top h1 { font-size: 17px; font-weight: 700; margin: 0; }
+.pt-sec { margin-bottom: 32px; min-width: 0; }
+.pt-h { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 9px; border-bottom: 2px solid #dfe3e8; }
+.pt-h h2 { font-size: 18px; margin: 0; }
+.pt-h a { font-size: 13px; color: #a0a9b4; }
+.pt-h a:hover, .pt-row:hover .pt-pair, .pt-news a:hover, .pt-news a:hover b { text-decoration: underline; }
+.pt-msg { color: #a0a9b4; font-size: 14px; padding: 20px 0; margin: 0; min-height: 320px; }
+.pt-day { display: grid; grid-template-columns: 96px minmax(0, 1fr); border-bottom: 1px solid var(--line); }
+.pt-day h3 { white-space: nowrap; margin: 0; padding: 12px 0; font-size: 13px; font-weight: 400; color: #a0a9b4; }
+.pt-day h3 b { color: #f2f4f6; font-size: 15px; margin-right: 3px; }
+.pt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.pt-day li:last-child .pt-row { border-bottom: 0; }
+.pt-row small { flex: none; font-size: 13px; color: #a0a9b4; }
+.pt-pair { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.pt-pair em { font-style: normal; font-size: 12px; color: #8b95a1; }
+.pt-pair span { white-space: nowrap; }
+.pt-news { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; padding-top: 14px; }
+.pt-lead { display: block; word-break: keep-all; }
+.pt-lead small { color: #8fb0f5; font-size: 13px; }
+.pt-lead b { display: block; font-size: 21px; line-height: 1.4; margin: 4px 0 8px; }
+.pt-lead span { color: #a0a9b4; font-size: 14px; line-height: 1.6; }
+.pt-news li a { display: block; padding: 6px 0; font-size: 15px; line-height: 1.45; word-break: keep-all; }
+.pt-news li:first-child a { padding-top: 0; }
+.pt-leagues { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 28px; }
+@media (max-width: 600px) {
+  .pt-news, .pt-leagues { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .pt-leagues { gap: 0; }
+  .pt-day { grid-template-columns: 82px minmax(0, 1fr); }
+}
+
+/* ---------- 읽을거리 ---------- */
+.st-group { margin: 24px 0; }
+.st-group h2 { font-size: 17px; margin: 0; padding-bottom: 9px; border-bottom: 2px solid #dfe3e8; }
+.st-list { list-style: none; margin: 0; padding: 0; }
+.st-list a { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); color: #f2f4f6; text-decoration: none; line-height: 1.5; word-break: keep-all; }
+.st-list a:hover b { text-decoration: underline; }
+.st-list b { display: block; font-size: 16px; }
+.st-list span { font-size: 14px; color: #a0a9b4; }
+.st { font-size: 16px; line-height: 1.75; color: #dfe3e8; word-break: keep-all; }
+.st header { padding-bottom: 18px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.st header a { color: #8fb0f5; font-size: 14px; text-decoration: none; }
+.st header h1 { color: #f2f4f6; font-size: 28px; line-height: 1.35; margin: 4px 0 8px; letter-spacing: -0.02em; }
+.st header p { margin: 0; color: #a0a9b4; }
+.st section { margin-bottom: 28px; }
+.st section h2 { color: #f2f4f6; font-size: 19px; margin: 0 0 6px; }
+.st section p { margin: 0 0 10px; }
+.st ul { margin: 0; padding-left: 20px; }
+.st-table { overflow-x: auto; }
+.st table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+.st th { text-align: left; font-weight: 600; font-size: 13px; color: #a0a9b4; border-bottom: 1px solid #8b95a1; padding: 8px 12px 8px 0; }
+.st td { border-bottom: 1px solid var(--line); padding: 10px 12px 10px 0; vertical-align: top; }
+.st td:first-child { color: #f2f4f6; font-weight: 600; }
+.st-go a { color: #8fb0f5; }
+@media (max-width: 600px) { .st header h1 { font-size: 24px; } .st table { font-size: 14px; } }
+
+.sport-cards { grid-template-columns: repeat(4, 1fr); }
+.lp-teams { margin: 0; }
+.lp-teams div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 1.55; word-break: keep-all; }
+.lp-teams dt { font-weight: 600; color: #f2f4f6; }
+.lp-teams dd { margin: 0; color: #b8c0ca; }
+@media (max-width: 600px) { .lp-teams div { grid-template-columns: 96px minmax(0, 1fr); font-size: 14px; } }

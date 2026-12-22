@@ -4,12 +4,14 @@ import type { Match } from '../src/lib/types';
 import { TeamMark } from '../src/components/MatchThumb';
 import { Link } from './Link';
 import { navigate } from './nav';
+import { isStory } from './seo';
+import { STORIES } from './stories';
 import { findByPath } from './matchPages';
 
 /** 오른쪽 칸: 이용 방법 + 방금 올라온 하이라이트(결과 없이 대진만) */
 export function SideInfo({ route = '' }: { route?: string }) {
   // 경기별 페이지에서는 그 경기보다 '먼저' 열린 경기만 — 나중 경기(다음 라운드 대진)가 보이면 결과가 드러난다
-  const isMatch = route.includes('/');
+  const isMatch = route.includes('/') && !isStory(route);
   const [before, setBefore] = useState<string | null>(null);
   // 같은 대회·라운드는 한 줄로 묶는다 (최근 순 5개)
   const [recent, setRecent] = useState<{ m: Match; n: number }[]>([]);
@@ -33,13 +35,23 @@ export function SideInfo({ route = '' }: { route?: string }) {
       <div className="side-card">
         <strong>이렇게 봐요</strong>
         <ol className="steps">
-          <li><i>1</i>종목·리그·응원 팀을 골라요</li>
-          <li><i>2</i>날짜와 팀 이름만 보고 경기를 골라요</li>
+          <li><i>1</i>보고 싶은 경기를 골라요</li>
+          <li><i>2</i>점수와 썸네일은 보이지 않아요</li>
           <li><i>3</i>세트 버튼을 누르면 바로 재생돼요</li>
         </ol>
-        <Link to="/guide">스포 피하는 방법 보기 ›</Link>
+        <Link to="/guide">스포 피하는 방법</Link>
       </div>
-      {recent.length > 0 && (
+      {!route && (
+        <div className="side-card">
+          <strong>노스포 요령</strong>
+          <ul className="side-links">
+            {STORIES.filter((s) => s.tag === '노스포 요령').map((s) => (
+              <li key={s.slug}><Link to={`/stories/${s.slug}`}>{s.title}</Link></li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {route && recent.length > 0 && (
         <div className="side-card">
           <strong>{before ? '이 경기 전에 올라온 하이라이트' : '방금 올라온 하이라이트'}</strong>
           <ul className="recent">
