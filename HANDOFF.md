@@ -306,7 +306,7 @@
 
 
 
-- 문의 메일: econoscope@gmail.com
+- 문의 메일: ekonoscope@gmail.com (2026-12-25: 예전 econoscope는 오타였음, 구글 계정과 같게 고침)
 
 
 

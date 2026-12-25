@@ -1,4 +1,4 @@
-const EMAIL = 'econoscope@gmail.com';
+const EMAIL = 'ekonoscope@gmail.com';
 
 export function Contact() {
   return (
