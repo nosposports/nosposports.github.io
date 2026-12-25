@@ -22,6 +22,9 @@ const LEAGUE_INTRO: Record<string, string> = {
   kleague: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
   epl: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
   laliga: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
+  seriea: '리그 전체 경기를 보여드려요. 팀 소개는 리그 페이지에 있어요.',
+  ucl: '대회 전체 경기를 보여드려요.',
+  wkbl: '6개 구단이에요. 팀 이름 앞의 지역이 연고지예요.',
 };
 
 function TeamGrid({ teams }: { teams: Team[] }) {

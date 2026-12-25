@@ -21,9 +21,12 @@ const LEAGUE_DESC: Record<string, string> = {
   kleague: '풀·2분 하이라이트',
   epl: '풀·2분 하이라이트',
   laliga: '2분 하이라이트',
+  seriea: '3분 하이라이트',
+  ucl: '3분 하이라이트',
+  wkbl: '5분 하이라이트',
 };
 const LEAGUE_BADGE: Record<string, [string, string]> = {
-  lol: ['LCK', '#191f28'], kbo: ['KBO', '#0b2a5b'], mlb: ['MLB', '#0d2b56'], kbl: ['KBL', '#d6001c'], nba: ['NBA', '#1d428a'],
+  lol: ['LCK', '#191f28'], kbo: ['KBO', '#0b2a5b'], mlb: ['MLB', '#0d2b56'], kbl: ['KBL', '#d6001c'], nba: ['NBA', '#1d428a'], wkbl: ['W', '#e4002b'],
   vm: ['V', '#e60012'], vw: ['V', '#ff4f8b'], kleague: ['K1', '#00205b'], epl: ['PL', '#3d195b'],
   laliga: ['LL', '#ee8707'], bundesliga: ['BL', '#d20515'], seriea: ['SA', '#008fd7'], ucl: ['UCL', '#0e1e5b'],
 };

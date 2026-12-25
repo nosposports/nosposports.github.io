@@ -59,7 +59,7 @@ export function MyQuick() {
           {LIVE_PAGES.map(([slug, p]) => (
             <button key={slug} onClick={() => pickLeague(p.leagueId)}>
               <span aria-hidden="true">{leagueIcon(slug)}</span>
-              {p.name}
+              {p.short ?? p.name}
             </button>
           ))}
         </div>

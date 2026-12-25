@@ -32,6 +32,15 @@ const KBO = t('kbo', [
   ['hanwha', '한화 이글스', '한화', '#FF6600'],
 ]);
 
+const WKBL = t('wkbl', [
+  ['kb', '청주 KB스타즈', 'KB', '#F2A900'],
+  ['woori', '아산 우리은행', '우리', '#0067AC'],
+  ['samsung', '용인 삼성생명', '삼성', '#0057B8'],
+  ['shinhan', '인천 신한은행', '신한', '#003DA5'],
+  ['hana', '부천 하나은행', '하나', '#009490'],
+  ['bnk', '부산 BNK 썸', 'BNK', '#D6001C'],
+]);
+
 const KBL = t('kbl', [
   ['sk', '서울 SK', 'SK', '#E01E37'],
   ['samsung', '서울 삼성', '삼성', '#0057B8'],
@@ -117,6 +126,7 @@ export const SPORTS: Sport[] = [
     name: '농구',
     leagues: [
       { id: 'kbl', name: 'KBL', live: true, teams: KBL, note: '일부 경기만 제공' },
+      { id: 'wkbl', name: 'WKBL 여자농구', live: true, teams: WKBL },
       { id: 'nba', name: 'NBA', live: false, teams: NBA, note: '한국에서 재생되는 공식 하이라이트를 찾는 중' },
     ],
   },
@@ -136,8 +146,8 @@ export const SPORTS: Sport[] = [
       { id: 'epl', name: '프리미어리그', live: true },
       { id: 'laliga', name: '라리가', live: true },
       { id: 'bundesliga', name: '분데스리가', live: false },
-      { id: 'seriea', name: '세리에 A', live: false },
-      { id: 'ucl', name: '챔피언스리그', live: false },
+      { id: 'seriea', name: '세리에A', live: true },
+      { id: 'ucl', name: '챔피언스리그', live: false, note: '1월 리그 페이즈 7차전부터' },
     ],
   },
 ];

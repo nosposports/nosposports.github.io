@@ -24,14 +24,14 @@ import { Stories, Story } from './pages/Stories';
 const NAV = [
   { path: '/', label: '홈' },
   { path: '/?my=1', label: '내 팀' },
-  ...LIVE_PAGES.map(([slug, p]) => ({ path: `/${slug}`, label: p.name })),
+  ...LIVE_PAGES.map(([slug, p]) => ({ path: `/${slug}`, label: p.short ?? p.name })),
   { path: '/stories', label: '읽을거리' },
 ];
 
 export const PAGES: Record<string, { title: string; desc: string }> = {
   '': {
     title: '노스포스포츠 NOSPO — 결과 스포일러 없이 보는 스포츠 하이라이트',
-    desc: 'LCK·KBO·KBL·K리그·프리미어리그·라리가 공식 하이라이트를 점수와 승패를 숨긴 채 볼 수 있는 무스포일러 하이라이트 사이트.',
+    desc: 'LCK·KBO·KBL·WKBL·K리그·프리미어리그·라리가·세리에A·챔피언스리그 공식 하이라이트를 점수와 승패를 숨긴 채 볼 수 있는 무스포일러 하이라이트 사이트.',
   },
   stories: { title: '읽을거리 · 노스포스포츠', desc: '라이벌 이야기, 처음 보는 사람을 위한 안내, 결과 모르고 보는 요령. 경기 결과 없이 읽는 짧은 글이에요.' },
   leagues: { title: '리그 안내 · 노스포스포츠', desc: '노스포스포츠에서 볼 수 있는 리그와 리그별 경기 방식, 결과 모르고 보는 요령.' },

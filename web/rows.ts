@@ -7,6 +7,8 @@ export const hidesPairing = (m: Pick<Match, 'league'>) =>
 
 export interface Row {
   key: string;
+  /** 경기 id (본 경기 표시용). 대진을 가린 줄은 없음 */
+  id?: string;
   date: string;
   to: string;
   slug: string;
@@ -25,6 +27,7 @@ export function toRows(all: Match[]): Row[] {
     seen.add(key);
     rows.push({
       key,
+      id: hide ? undefined : m.matchId,
       date: m.date,
       to: hide ? `/?r=${encodeURIComponent(m.league)}` : matchPath(m),
       slug: leagueSlug(m.leagueId ?? 'lol'),
