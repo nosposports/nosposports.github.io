@@ -506,3 +506,4 @@
 - `MyQuick`: 리그와 그 리그 팀을 함께 고르면 팀 경기만 (내 팀 경기 화면 `fetchMatches`와 같은 규칙).
 - 읽을거리 리그 표시는 `leaguePages.ts`의 `short`(없으면 name).
 - nospo-data: 연도 없는 날짜(12/30)가 1월 초 업로드면 작년으로 보정. 챔피언스리그 제목의 단계 이름(16강 1차전 등)은 stage로 떼고 리그 이름을 '챔피언스리그 녹아웃 …'으로.
+- 검색형 읽을거리 2편: `epl-no-spoiler`, `lck-replay-no-spoiler` (모두 18편). 네이버 서치어드바이저는 사용자가 직접 등록 중 — 확인용 `naver….html` 파일을 받으면 `web/public/`에 넣고 올린다 (searchadvisor.naver.com은 크롬 도구로 열 수 없음).
