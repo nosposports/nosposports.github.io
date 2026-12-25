@@ -496,7 +496,7 @@
 ## 2026-12-25 SPOTV 리그·다시 올 이유
 - SPOTV 공식 채널에서 WKBL(5분)·세리에A(3분, 라운드 있는 것만)·챔피언스리그(3분)를 수집 (`parseSpotv`). 제목에 결과 없음, 한국에서 퍼가기 재생 됨 확인.
   - 챔피언스리그: 2~6월 영상은 리그 이름을 '챔피언스리그 녹아웃'으로 붙여 사이트가 대진을 가린다(`hidesPairing`의 '녹아웃'). 7~1월은 '리그 페이즈'.
-  - **챔피언스리그는 사이트에서 아직 `live:false`** (catalog.ts). 1월 7차전(1/19~) 경기가 쌓이면 live를 켜고 `scripts-prerender.mjs`의 ROUTES·LEAGUES·LIVE에 `ucl`을 넣는다. 리그 페이지 내용(`leaguePages.ts`·`Leagues.tsx`)은 이미 있음.
+  - 챔피언스리그도 같은 날 공개 (수집이 12월 경기 9개를 모아 와서). 메뉴 이름 'UCL'.
   - 유로파·컨퍼런스·SPFL·BWF·골프는 안 넣음. MLB는 3월 개막 때 제목 형식 확인 후 검토.
 - 메뉴는 짧은 이름(`leaguePages.ts`의 `short`): LCK·KBO·KBL·K리그1·EPL·라리가·세리에A·WKBL.
 - 첫 화면 NEW/봤어요 (`web/visits.ts`): 지난 방문 때 목록(`nospo.seenRows`, 3시간 지나면 새로 잡음)에 없던 경기 = NEW, 앱 시청 기록(`nospo.watched`)이 있으면 봤어요. 미리 그린 목록으로는 비교하지 않음(처음 온 사람에게 NEW가 붙던 문제). 같은 탭에서는 sessionStorage로 NEW 유지.

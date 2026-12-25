@@ -147,7 +147,7 @@ export const SPORTS: Sport[] = [
       { id: 'laliga', name: '라리가', live: true },
       { id: 'bundesliga', name: '분데스리가', live: false },
       { id: 'seriea', name: '세리에A', live: true },
-      { id: 'ucl', name: '챔피언스리그', live: false, note: '1월 리그 페이즈 7차전부터' },
+      { id: 'ucl', name: '챔피언스리그', live: true },
     ],
   },
 ];

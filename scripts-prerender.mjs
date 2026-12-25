@@ -7,18 +7,18 @@ import { extname, join } from 'node:path';
 
 import { fileURLToPath } from 'node:url';
 const DIST = fileURLToPath(new URL('./dist-web/', import.meta.url)); // 윈도우에서도 맞는 경로
-const ROUTES = ['', 'lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'wkbl', 'nba', 'stories', 'leagues', 'teams', 'guide', 'faq', 'about', 'contact', 'privacy'];
+const ROUTES = ['', 'lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'ucl', 'wkbl', 'nba', 'stories', 'leagues', 'teams', 'guide', 'faq', 'about', 'contact', 'privacy'];
 
 const STORIES = JSON.parse(await readFile(fileURLToPath(new URL('./web/stories.json', import.meta.url)), 'utf8'));
 ROUTES.push(...STORIES.map((s) => `stories/${s.slug}`));
 // 검색에서 뺄 페이지는 sitemap에도 넣지 않는다 (web/seo.ts와 같게)
-const LEAGUES = new Set(['lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'wkbl']);
+const LEAGUES = new Set(['lck', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'ucl', 'wkbl']);
 const INDEX_MATCHES = false;
 const NOINDEX_PAGES = new Set(['nba']);
 
 // 경기별 페이지: 빌드 때 경기 데이터를 받아 주소 목록을 만든다 (주소 규칙은 web/matchPages.ts의 matchPath와 같게)
 const DATA_URL = 'https://raw.githubusercontent.com/changyongone-star/nospo-data/main/matches.json';
-const LIVE = new Set(['lol', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'wkbl']); // catalog.ts에서 live인 리그
+const LIVE = new Set(['lol', 'kbo', 'kbl', 'kleague', 'epl', 'laliga', 'seriea', 'ucl', 'wkbl']); // catalog.ts에서 live인 리그
 const LEAGUE_SLUG = { lol: 'lck' };
 const teamSlug = (id) => (id.includes(':') ? id.split(':').slice(1).join(':') : id.replace(/^[a-z]+-/, ''));
 const matchRoute = (m) =>
