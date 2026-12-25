@@ -67,7 +67,9 @@ export function MyQuick() {
       </div>
     );
   }
-  const mine = fav;
+  // 리그와 그 리그의 팀을 함께 골랐으면 그 팀 경기만 ('내 팀 경기' 화면과 같은 규칙). 리그 칩은 뺀다
+  const teamOf = (lid: string) => (leagueById(lid)?.teams ?? []).map((t) => t.id);
+  const mine = fav.filter((t) => !t.startsWith('L:') || !teamOf(t.slice(2)).some((id) => fav.includes(id)));
   const list = rows.filter((r) => (pick === 'all' ? mine.some((t) => matches(r, t)) : matches(r, pick))).slice(0, 4);
   return (
     <div className="side-card my-quick">

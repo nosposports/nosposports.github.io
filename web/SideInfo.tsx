@@ -34,7 +34,7 @@ export function SideInfo({ route = '', home = false }: { route?: string; home?: 
       .catch(() => undefined);
   }, [route]);
   // 첫 화면: 내 팀 + 추천 읽을거리 (이용 방법은 아래로)
-  const shortTag = (lg?: string, tag?: string) => (lg && LEAGUE_PAGES[lg] ? lg.toUpperCase().replace('KLEAGUE', 'K리그').replace('LALIGA', '라리가') : tag === '노스포 요령' ? '꿀팁' : '안내');
+  const shortTag = (lg?: string, tag?: string) => (lg && LEAGUE_PAGES[lg] ? LEAGUE_PAGES[lg].short ?? LEAGUE_PAGES[lg].name : tag === '노스포 요령' ? '꿀팁' : '안내');
   // 내 팀 경기는 첫 화면에서만, 추천 읽을거리는 내 팀·전체 경기 화면에도
   const homeTop = !route && (
     <>

@@ -500,3 +500,9 @@
   - 유로파·컨퍼런스·SPFL·BWF·골프는 안 넣음. MLB는 3월 개막 때 제목 형식 확인 후 검토.
 - 메뉴는 짧은 이름(`leaguePages.ts`의 `short`): LCK·KBO·KBL·K리그1·EPL·라리가·세리에A·WKBL.
 - 첫 화면 NEW/봤어요 (`web/visits.ts`): 지난 방문 때 목록(`nospo.seenRows`, 3시간 지나면 새로 잡음)에 없던 경기 = NEW, 앱 시청 기록(`nospo.watched`)이 있으면 봤어요. 미리 그린 목록으로는 비교하지 않음(처음 온 사람에게 NEW가 붙던 문제). 같은 탭에서는 sessionStorage로 NEW 유지.
+
+## 2026-12-25 점검 3회
+- 읽을거리 3편 추가: `ucl-format`, `wkbl-first`, `italy-derbies` (모두 16편).
+- `MyQuick`: 리그와 그 리그 팀을 함께 고르면 팀 경기만 (내 팀 경기 화면 `fetchMatches`와 같은 규칙).
+- 읽을거리 리그 표시는 `leaguePages.ts`의 `short`(없으면 name).
+- nospo-data: 연도 없는 날짜(12/30)가 1월 초 업로드면 작년으로 보정. 챔피언스리그 제목의 단계 이름(16강 1차전 등)은 stage로 떼고 리그 이름을 '챔피언스리그 녹아웃 …'으로.
